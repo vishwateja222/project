@@ -1,7 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { StateData } from '../types/culture';
-import { getStateVisuals, getStateTabGallery, GalleryPhotoItem } from '../data/stateVisuals';
+import { 
+  getStateVisuals, 
+  getStateTabGallery, 
+  GalleryPhotoItem,
+  resolveDishImage,
+  resolvePlaceImage,
+  resolveFestivalImage,
+  resolveDanceImage,
+  resolveDressingImage,
+  resolveArtImage
+} from '../data/stateVisuals';
 import { VisualCard } from './VisualCard';
+import { CinematicPlaceViewer } from './CinematicPlaceViewer';
+import { getPlaceMultiGallery } from '../data/placeGalleries';
 import { 
   X, Bookmark, Share2, Sparkles, Utensils, Shirt, Music, 
   Landmark, Palette, Calendar, Info, ArrowRight, Camera, 
@@ -46,7 +58,20 @@ export const StateModal: React.FC<StateModalProps> = ({
   }, [isOpen]);
 
   const visuals = state ? getStateVisuals(state.id, state.name, state.region) : null;
-  const tabGalleryPhotos = state ? getStateTabGallery(state, activeTab) : [];
+  const tabGalleryPhotos: GalleryPhotoItem[] = state ? (
+    activeTab === 'places'
+      ? state.places.flatMap((place, pIdx) => 
+          getPlaceMultiGallery(place, state).map((photo, phIdx) => ({
+            id: `place-${state.id}-${pIdx}-${phIdx}`,
+            title: `${place.name} — ${photo.tag}`,
+            subtitle: `${place.location} · ${photo.tag}`,
+            imageUrl: photo.url,
+            category: place.isUnesco ? 'UNESCO World Heritage' : place.type,
+            description: photo.caption
+          }))
+        )
+      : getStateTabGallery(state, activeTab)
+  ) : [];
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -449,15 +474,16 @@ export const StateModal: React.FC<StateModalProps> = ({
 
               {/* Individual Food Dish Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {state.food.map((dish, idx) => (
-                  <div 
-                    key={idx}
-                    className="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between group"
-                  >
-                    {dish.image && (
+                {state.food.map((dish, idx) => {
+                  const dishImage = resolveDishImage(dish, state, visuals);
+                  return (
+                    <div 
+                      key={idx}
+                      className="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between group"
+                    >
                       <div className="h-40 w-full overflow-hidden relative">
                         <img
-                          src={dish.image}
+                          src={dishImage}
                           alt={dish.name}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -467,8 +493,7 @@ export const StateModal: React.FC<StateModalProps> = ({
                           Authentic Regional Delicacy
                         </span>
                       </div>
-                    )}
-                    <div className="p-5 space-y-3">
+                      <div className="p-5 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <h4 className="font-serif text-lg font-bold text-stone-900">
                           {dish.name}
@@ -486,7 +511,8 @@ export const StateModal: React.FC<StateModalProps> = ({
                       {dish.culturalImportance}
                     </div>
                   </div>
-                ))}
+                );
+              })}
               </div>
             </div>
           )}
@@ -594,7 +620,7 @@ export const StateModal: React.FC<StateModalProps> = ({
 
                 <div className="lg:col-span-5">
                   <VisualCard
-                    src={visuals.topics.festivalImage}
+                    src={state.festivals[0] ? resolveFestivalImage(state.festivals[0], state, visuals) : visuals.topics.festivalImage}
                     alt={`Festival Celebrations in ${state.name}`}
                     title={state.festivals[0]?.name || 'Grand Festival'}
                     subtitle={`${state.festivals[0]?.timeOfYear || 'Seasonal'} Celebration`}
@@ -609,15 +635,16 @@ export const StateModal: React.FC<StateModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {state.festivals.map((fest, idx) => (
-                  <div 
-                    key={idx}
-                    className="bg-white rounded-xl border border-stone-200 p-5 shadow-2xs flex flex-col justify-between space-y-4 hover:border-amber-400 transition-colors group overflow-hidden"
-                  >
-                    {fest.image && (
+                {state.festivals.map((fest, idx) => {
+                  const festImage = resolveFestivalImage(fest, state, visuals);
+                  return (
+                    <div 
+                      key={idx}
+                      className="bg-white rounded-xl border border-stone-200 p-5 shadow-2xs flex flex-col justify-between space-y-4 hover:border-amber-400 transition-colors group overflow-hidden"
+                    >
                       <div className="h-44 w-[calc(100%+2.5rem)] -mt-5 -mx-5 mb-2 overflow-hidden relative">
                         <img
-                          src={fest.image}
+                          src={festImage}
                           alt={fest.name}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -627,8 +654,7 @@ export const StateModal: React.FC<StateModalProps> = ({
                           Authentic Regional Festival
                         </span>
                       </div>
-                    )}
-                    <div>
+                      <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <span className="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
                           {fest.timeOfYear}
@@ -647,7 +673,8 @@ export const StateModal: React.FC<StateModalProps> = ({
                       <strong className="text-amber-900">Cultural Importance:</strong> {fest.culturalImportance}
                     </div>
                   </div>
-                ))}
+                );
+              })}
               </div>
             </div>
           )}
@@ -748,54 +775,60 @@ export const StateModal: React.FC<StateModalProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-8">
                 {state.places.map((place, idx) => (
                   <div 
                     key={idx}
-                    className="bg-white rounded-xl border border-stone-200 p-6 shadow-2xs space-y-4 hover:border-amber-400 transition-colors"
+                    className="bg-white rounded-2xl border border-stone-200 p-6 sm:p-7 shadow-xs space-y-6 hover:border-amber-400 transition-colors"
                   >
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                      <div className="md:col-span-8 space-y-3">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                      <div className="lg:col-span-6 space-y-4">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h4 className="font-serif text-xl font-bold text-stone-900">
+                          <h4 className="font-serif text-2xl font-bold text-stone-900">
                             {place.name}
                           </h4>
                           {place.isUnesco && (
-                            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-amber-700 text-white">
+                            <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded bg-amber-700 text-white shadow-2xs">
                               UNESCO World Heritage
                             </span>
                           )}
                         </div>
 
-                        <div className="text-xs font-medium text-stone-500">
-                          {place.location} · {place.type}
+                        <div className="text-xs font-semibold uppercase tracking-wider text-amber-800 flex items-center gap-2">
+                          <span>{place.location}</span>
+                          <span>·</span>
+                          <span>{place.type}</span>
                         </div>
 
-                        <p className="text-sm text-stone-700 leading-relaxed">
+                        <p className="text-sm text-stone-700 leading-relaxed font-sans">
                           {place.historicalDescription}
                         </p>
 
-                        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-t border-stone-100">
-                          <div>
-                            <strong className="text-stone-900">Architectural Style:</strong>{' '}
-                            <span className="text-stone-600">{place.architecturalStyle}</span>
+                        <div className="pt-3 flex flex-col gap-2.5 text-xs border-t border-stone-100">
+                          <div className="bg-stone-50 p-3 rounded-lg border border-stone-200/70">
+                            <strong className="text-stone-900 block mb-0.5">Architectural Style & Master Masonry:</strong>
+                            <span className="text-stone-700">{place.architecturalStyle}</span>
                           </div>
-                          <div className="text-amber-800">
-                            <strong>Significance:</strong> {place.culturalImportance}
+                          <div className="bg-amber-50/70 p-3 rounded-lg border border-amber-200/60 text-amber-950">
+                            <strong className="block mb-0.5 text-amber-900">Cultural & Spiritual Significance:</strong>
+                            <span>{place.culturalImportance}</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="md:col-span-4">
-                        <VisualCard
-                          src={idx === 0 ? visuals.topics.placesImage : visuals.heroBackdrop}
-                          alt={place.name}
-                          title={place.name}
-                          subtitle={place.location}
-                          category={place.type}
-                          aspectRatio="video"
-                          onClick={() => {
-                            if (tabGalleryPhotos[idx]) openLightbox(tabGalleryPhotos[idx], idx);
+                      <div className="lg:col-span-6">
+                        <CinematicPlaceViewer
+                          place={place}
+                          state={state}
+                          onOpenLightbox={(photo) => {
+                            openLightbox({
+                              id: `cinematic-${place.name.replace(/\s+/g, '-').toLowerCase()}-${idx}`,
+                              title: photo.title,
+                              subtitle: photo.subtitle,
+                              imageUrl: photo.url,
+                              category: photo.category,
+                              description: photo.description
+                            }, 0);
                           }}
                         />
                       </div>
@@ -836,31 +869,46 @@ export const StateModal: React.FC<StateModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {state.artHandicrafts.map((craft, idx) => (
-                  <div 
-                    key={idx}
-                    className="bg-white rounded-xl border border-stone-200 p-5 shadow-2xs flex flex-col justify-between space-y-3"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-stone-100 text-stone-700 border border-stone-200">
-                          {craft.type}
+                {state.artHandicrafts.map((craft, idx) => {
+                  const craftImage = resolveArtImage(craft.name, state, visuals);
+                  return (
+                    <div 
+                      key={idx}
+                      className="bg-white rounded-xl border border-stone-200 p-5 shadow-2xs flex flex-col justify-between space-y-3 group overflow-hidden"
+                    >
+                      <div className="h-40 w-[calc(100%+2.5rem)] -mt-5 -mx-5 mb-3 overflow-hidden relative">
+                        <img
+                          src={craftImage}
+                          alt={craft.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                        <span className="absolute bottom-2 left-3 text-[11px] font-semibold text-amber-300 drop-shadow">
+                          {craft.type} Craft
                         </span>
-                        <Palette className="w-4 h-4 text-amber-600" />
                       </div>
-                      <h4 className="font-serif text-lg font-bold text-stone-900 mb-2">
-                        {craft.name}
-                      </h4>
-                      <p className="text-sm text-stone-600 leading-relaxed">
-                        {craft.description}
-                      </p>
-                    </div>
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-stone-100 text-stone-700 border border-stone-200">
+                            {craft.type}
+                          </span>
+                          <Palette className="w-4 h-4 text-amber-600" />
+                        </div>
+                        <h4 className="font-serif text-lg font-bold text-stone-900 mb-2">
+                          {craft.name}
+                        </h4>
+                        <p className="text-sm text-stone-600 leading-relaxed">
+                          {craft.description}
+                        </p>
+                      </div>
 
-                    <div className="pt-3 border-t border-stone-100 text-xs text-amber-900">
-                      <strong>Cultural Importance:</strong> {craft.culturalImportance}
+                      <div className="pt-3 border-t border-stone-100 text-xs text-amber-900">
+                        <strong>Cultural Importance:</strong> {craft.culturalImportance}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

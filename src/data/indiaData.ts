@@ -4,7 +4,7 @@ import { NORTHERN_STATES } from './regions/north';
 import { WEST_CENTRAL_STATES } from './regions/west_central';
 import { EAST_NORTHEAST_STATES } from './regions/east_northeast';
 import { UNION_TERRITORIES } from './regions/union_territories';
-import { getStateVisuals } from './stateVisuals';
+import { getStateVisuals, resolvePlaceImage, resolveDishImage, resolveFestivalImage, resolveDanceImage, resolveArtImage, resolveDressingImage } from './stateVisuals';
 
 export const ALL_STATES_AND_UTS: StateData[] = [
   ...SOUTHERN_STATES,
@@ -83,7 +83,7 @@ export function searchCulturalEntities(query: string): SearchResult[] {
           stateId: state.id,
           stateName: state.name,
           tabTarget: 'places',
-          image: place.image || visuals.topics.placesImage || visuals.heroBackdrop
+          image: resolvePlaceImage(place, state, visuals)
         });
       }
     }
@@ -102,7 +102,7 @@ export function searchCulturalEntities(query: string): SearchResult[] {
           stateId: state.id,
           stateName: state.name,
           tabTarget: 'food',
-          image: dish.image || visuals.topics.foodImage
+          image: resolveDishImage(dish, state, visuals)
         });
       }
     }
@@ -121,7 +121,7 @@ export function searchCulturalEntities(query: string): SearchResult[] {
           stateId: state.id,
           stateName: state.name,
           tabTarget: 'festivals',
-          image: fest.image || visuals.topics.festivalImage
+          image: resolveFestivalImage(fest, state, visuals)
         });
       }
     }
@@ -142,7 +142,7 @@ export function searchCulturalEntities(query: string): SearchResult[] {
           stateId: state.id,
           stateName: state.name,
           tabTarget: 'dance',
-          image: visuals.topics.danceImage
+          image: resolveDanceImage(dance, state, visuals)
         });
       }
     }
@@ -161,7 +161,7 @@ export function searchCulturalEntities(query: string): SearchResult[] {
           stateId: state.id,
           stateName: state.name,
           tabTarget: 'art',
-          image: art.image || visuals.topics.artImage
+          image: resolveArtImage(art.name, state, visuals)
         });
       }
     }
@@ -178,7 +178,7 @@ export function searchCulturalEntities(query: string): SearchResult[] {
           stateId: state.id,
           stateName: state.name,
           tabTarget: 'dressing',
-          image: visuals.topics.dressingImage
+          image: resolveDressingImage(textile.name, state, visuals)
         });
       }
     }

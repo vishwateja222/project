@@ -62,6 +62,7 @@ export interface HeritagePlace {
   culturalImportance: string;
   architecturalStyle: string;
   image?: string;
+  images?: string[];
 }
 
 export interface ArtCraftItem {
