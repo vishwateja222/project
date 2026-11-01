@@ -1,0 +1,1020 @@
+import React, { useState, useEffect } from 'react';
+import { StateData } from '../types/culture';
+import { getStateVisuals, getStateTabGallery, GalleryPhotoItem } from '../data/stateVisuals';
+import { VisualCard } from './VisualCard';
+import { 
+  X, Bookmark, Share2, Sparkles, Utensils, Shirt, Music, 
+  Landmark, Palette, Calendar, Info, ArrowRight, Camera, 
+  ZoomIn, ChevronLeft, ChevronRight, Layers
+} from 'lucide-react';
+
+interface StateModalProps {
+  state: StateData | null;
+  isOpen: boolean;
+  onClose: () => void;
+  isBookmarked: boolean;
+  onToggleBookmark: (stateId: string) => void;
+  onCompareState: (state: StateData) => void;
+  initialTab?: 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art';
+}
+
+type TabType = 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art';
+
+export const StateModal: React.FC<StateModalProps> = ({
+  state,
+  isOpen,
+  onClose,
+  isBookmarked,
+  onToggleBookmark,
+  onCompareState,
+  initialTab = 'about',
+}) => {
+  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+  const [copiedNotification, setCopiedNotification] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhotoItem | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number>(0);
+
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setLightboxPhoto(null);
+      setLightboxIndex(0);
+    }
+  }, [isOpen]);
+
+  const visuals = state ? getStateVisuals(state.id, state.name, state.region) : null;
+  const tabGalleryPhotos = state ? getStateTabGallery(state, activeTab) : [];
+
+  const handleShare = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      setCopiedNotification(true);
+      setTimeout(() => setCopiedNotification(false), 2000);
+    }
+  };
+
+  const openLightbox = (photo: GalleryPhotoItem, idx: number) => {
+    setLightboxPhoto(photo);
+    setLightboxIndex(idx);
+  };
+
+  const handleNextLightbox = () => {
+    if (tabGalleryPhotos.length === 0) return;
+    const nextIdx = (lightboxIndex + 1) % tabGalleryPhotos.length;
+    setLightboxIndex(nextIdx);
+    setLightboxPhoto(tabGalleryPhotos[nextIdx]);
+  };
+
+  const handlePrevLightbox = () => {
+    if (tabGalleryPhotos.length === 0) return;
+    const prevIdx = (lightboxIndex - 1 + tabGalleryPhotos.length) % tabGalleryPhotos.length;
+    setLightboxIndex(prevIdx);
+    setLightboxPhoto(tabGalleryPhotos[prevIdx]);
+  };
+
+  // Keyboard navigation for lightbox
+  useEffect(() => {
+    if (!lightboxPhoto || !isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxPhoto(null);
+      if (e.key === 'ArrowRight') handleNextLightbox();
+      if (e.key === 'ArrowLeft') handlePrevLightbox();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxPhoto, lightboxIndex, tabGalleryPhotos, isOpen]);
+
+  if (!isOpen || !state || !visuals) return null;
+
+  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
+    { id: 'about', label: 'About', icon: <Info className="w-4 h-4" /> },
+    { id: 'culture', label: 'Culture & Customs', icon: <Sparkles className="w-4 h-4" /> },
+    { id: 'food', label: 'Famous Food', icon: <Utensils className="w-4 h-4" /> },
+    { id: 'dressing', label: 'Traditional Dressing', icon: <Shirt className="w-4 h-4" /> },
+    { id: 'festivals', label: 'Festivals', icon: <Calendar className="w-4 h-4" /> },
+    { id: 'dance', label: 'Dance & Music', icon: <Music className="w-4 h-4" /> },
+    { id: 'places', label: 'Monuments & Temples', icon: <Landmark className="w-4 h-4" /> },
+    { id: 'art', label: 'Art & Handicrafts', icon: <Palette className="w-4 h-4" /> },
+  ];
+
+  const getTabHumanLabel = (tab: TabType) => {
+    switch (tab) {
+      case 'about': return 'Heritage Landscapes & Overview';
+      case 'culture': return 'Customs & Lifestyle Traditions';
+      case 'food': return 'Regional Cuisines & Delicacies';
+      case 'dressing': return 'Textiles, Sarees & Attire';
+      case 'festivals': return 'Festivals & Celebrations';
+      case 'dance': return 'Dance Forms & Musical Instruments';
+      case 'places': return 'Monuments, Temples & Heritage Sites';
+      case 'art': return 'Artisanal Handicrafts & Paintings';
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 animate-in fade-in duration-200">
+      <div 
+        className="bg-[#FAF7F2] w-full max-w-5xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[94vh] text-stone-900"
+        role="dialog"
+        aria-modal="true"
+      >
+        {/* Modal Top Header Bar with Background Photographic Reference */}
+        <div className="relative overflow-hidden min-h-[170px] sm:min-h-[210px] px-6 py-6 sm:px-8 sm:py-8 text-white flex flex-col justify-between">
+          {/* Photographic Background Image */}
+          <img
+            src={visuals.heroBackdrop}
+            alt={visuals.landmarkTitle}
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover object-center scale-105"
+          />
+
+          {/* Deep Dark Translucent Gradients for Legibility */}
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/75 to-stone-950/60" />
+          <div 
+            className="absolute inset-0 opacity-40 mix-blend-multiply"
+            style={{ backgroundColor: state.mapColor }}
+          />
+
+          {/* Top Actions Row */}
+          <div className="flex items-center justify-between gap-4 mb-3 relative z-10">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-300">
+              <span>{state.region} Region</span>
+              <span>·</span>
+              <span>{state.isUnionTerritory ? 'Union Territory' : 'State of India'}</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {/* Compare Button */}
+              <button
+                onClick={() => onCompareState(state)}
+                className="px-3 py-1.5 text-xs font-medium bg-black/40 hover:bg-black/60 text-white rounded-lg border border-white/20 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
+                title="Compare with another state"
+              >
+                <span>Compare</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+
+              {/* Bookmark */}
+              <button
+                onClick={() => onToggleBookmark(state.id)}
+                className={`p-2 rounded-lg border transition-colors cursor-pointer backdrop-blur-sm ${
+                  isBookmarked
+                    ? 'bg-amber-600 border-amber-500 text-white'
+                    : 'bg-black/40 hover:bg-black/60 border-white/20 text-white'
+                }`}
+                title={isBookmarked ? 'Remove from Saved' : 'Save to Destinations'}
+                aria-label="Bookmark state"
+              >
+                <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
+              </button>
+
+              {/* Share */}
+              <button
+                onClick={handleShare}
+                className="p-2 rounded-lg bg-black/40 hover:bg-black/60 border border-white/20 text-white transition-colors cursor-pointer backdrop-blur-sm"
+                title="Copy share link"
+                aria-label="Share state"
+              >
+                <Share2 className="w-4 h-4" />
+              </button>
+
+              {/* Close */}
+              <button
+                onClick={onClose}
+                className="p-2 rounded-lg bg-black/50 hover:bg-black/70 text-white border border-white/20 transition-colors cursor-pointer ml-1 backdrop-blur-sm"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Copied alert toast */}
+          {copiedNotification && (
+            <div className="absolute top-4 right-24 bg-emerald-700 text-white text-xs px-3 py-1.5 rounded shadow-md animate-in fade-in z-20">
+              Link copied to clipboard!
+            </div>
+          )}
+
+          {/* State Title & Tagline with Landmark Caption */}
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="font-cinzel text-3xl sm:text-4xl md:text-5xl font-bold tracking-wide text-white drop-shadow-sm">
+                {state.name}
+              </h2>
+              <p className="font-serif italic text-amber-200 text-base sm:text-lg">
+                "{state.tagline}"
+              </p>
+              <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-stone-200 pt-1">
+                <span>Capital: <strong className="text-white">{state.capital}</strong></span>
+                <span>·</span>
+                <span>Official Language: <strong className="text-white">{state.about.officialLanguage}</strong></span>
+                {state.about.secondaryLanguages && (
+                  <>
+                    <span>·</span>
+                    <span>Dialects: {state.about.secondaryLanguages}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Reference Landmark Caption Pill */}
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/50 border border-white/20 backdrop-blur-md text-xs text-amber-200/90 self-start sm:self-end">
+              <Camera className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="truncate max-w-[240px] sm:max-w-xs">{visuals.landmarkTitle}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Tab Navigation Ribbon */}
+        <div className="bg-stone-100/95 border-b border-stone-200 px-4 sm:px-8 overflow-x-auto scrollbar-none flex items-center gap-1 sm:gap-2">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 py-3 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+                  isActive
+                    ? 'border-amber-700 text-amber-800 bg-white font-semibold shadow-2xs'
+                    : 'border-transparent text-stone-600 hover:text-stone-900 hover:border-stone-300'
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Modal Scrollable Body */}
+        <div className="p-6 sm:p-8 overflow-y-auto flex-1 space-y-10">
+          {/* TAB 1: ABOUT THE STATE */}
+          {activeTab === 'about' && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div className="lg:col-span-7 space-y-4">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                    Overview & Cultural Identity
+                  </h3>
+                  <p className="text-base text-stone-700 leading-relaxed font-sans first-letter:text-4xl first-letter:font-serif first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:text-amber-800">
+                    {state.about.introduction}
+                  </p>
+                </div>
+
+                <div className="lg:col-span-5">
+                  <VisualCard
+                    src={visuals.topics.aboutImage}
+                    alt={`${state.name} Architectural Landscape`}
+                    title={visuals.landmarkTitle}
+                    subtitle={visuals.landmarkLocation}
+                    category="Heritage Landscape"
+                    aspectRatio="video"
+                    badge="Visual Reference"
+                    onClick={() => {
+                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-stone-200">
+                <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs">
+                  <h4 className="font-serif font-bold text-base text-amber-900 mb-2">
+                    Historical Background
+                  </h4>
+                  <p className="text-sm text-stone-700 leading-relaxed">
+                    {state.about.historicalBackground}
+                  </p>
+                </div>
+
+                <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs">
+                  <h4 className="font-serif font-bold text-base text-amber-900 mb-2">
+                    Cultural Identity & Ethos
+                  </h4>
+                  <p className="text-sm text-stone-700 leading-relaxed">
+                    {state.about.culturalIdentity}
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-amber-50/60 p-5 rounded-xl border border-amber-200/60">
+                <h4 className="font-serif font-bold text-base text-amber-950 mb-3 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-700" />
+                  <span>Important Living Traditions</span>
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {state.about.importantTraditions.map((trad, idx) => (
+                    <span 
+                      key={idx}
+                      className="px-3 py-1.5 text-xs font-medium text-amber-900 bg-white border border-amber-200 rounded-lg shadow-2xs"
+                    >
+                      {trad}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: TRADITIONAL CULTURE */}
+          {activeTab === 'culture' && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-8 space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-3">
+                      <h3 className="font-serif text-lg font-bold text-amber-900">
+                        Traditional Customs
+                      </h3>
+                      <ul className="space-y-2 text-sm text-stone-700">
+                        {state.culture.customs.map((custom, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="text-amber-600 font-bold">·</span>
+                            <span>{custom}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-3">
+                      <h3 className="font-serif text-lg font-bold text-amber-900">
+                        Cultural Practices
+                      </h3>
+                      <ul className="space-y-2 text-sm text-stone-700">
+                        {state.culture.practices.map((practice, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="text-amber-600 font-bold">·</span>
+                            <span>{practice}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-3">
+                    <h3 className="font-serif text-lg font-bold text-amber-900">
+                      Folk Traditions & Lore
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-stone-700">
+                      {state.culture.folkTraditions.map((folk, idx) => (
+                        <div key={idx} className="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200/60">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>{folk}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-4 space-y-4">
+                  <VisualCard
+                    src={visuals.topics.aboutImage}
+                    alt={`${state.name} Folk Lore & Traditions`}
+                    title={`Folk Heritage of ${state.name}`}
+                    subtitle="Living traditions passed through generations"
+                    category="Folk Lore"
+                    aspectRatio="portrait"
+                    badge="Cultural Reference"
+                    onClick={() => {
+                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
+                    }}
+                  />
+                  <div className="p-4 bg-amber-50/60 rounded-xl border border-amber-200/60 text-xs text-stone-700">
+                    <strong className="text-amber-950 block mb-1">Local Lifestyle:</strong>
+                    {state.culture.localLifestyle}
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-5 rounded-xl bg-stone-100/70 border border-stone-200">
+                <h4 className="font-serif font-bold text-stone-900 mb-1">Traditional Celebrations</h4>
+                <p className="text-sm text-stone-700 leading-relaxed">{state.culture.traditionalCelebrations}</p>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: FAMOUS FOOD */}
+          {activeTab === 'food' && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                    Authentic Regional Cuisines of {state.name}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-500">
+                    Gastronomic traditions rooted in geography, climate, and sacred kitchen lore
+                  </p>
+                </div>
+              </div>
+
+              {/* Showcase Banner on top */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-stone-900 text-white rounded-2xl overflow-hidden shadow-sm">
+                <div className="lg:col-span-7 p-6 sm:p-8 space-y-3">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                    Gastronomic Showcase
+                  </span>
+                  <h4 className="font-cinzel text-2xl font-bold text-white">
+                    Signature Flavors of {state.name}
+                  </h4>
+                  <p className="text-sm text-stone-300 leading-relaxed">
+                    Prepared with authentic spices, heritage slow-cooking methods, and deep respect for seasonal produce.
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {state.food.map((f, i) => (
+                      <span key={i} className="text-xs px-2.5 py-1 bg-white/10 rounded-md text-amber-200 border border-white/10">
+                        {f.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 h-full min-h-[200px]">
+                  <VisualCard
+                    src={visuals.topics.foodImage}
+                    alt={`Culinary Heritage of ${state.name}`}
+                    title={state.food[0]?.name || `${state.name} Traditional Dish`}
+                    subtitle={`Authentic feast of ${state.name}`}
+                    category="Traditional Cuisine"
+                    aspectRatio="video"
+                    className="h-full rounded-none"
+                    onClick={() => {
+                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Individual Food Dish Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {state.food.map((dish, idx) => (
+                  <div 
+                    key={idx}
+                    className="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between group"
+                  >
+                    {dish.image && (
+                      <div className="h-40 w-full overflow-hidden relative">
+                        <img
+                          src={dish.image}
+                          alt={dish.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                        <span className="absolute bottom-2 left-3 text-[11px] font-semibold text-amber-300 drop-shadow">
+                          Authentic Regional Delicacy
+                        </span>
+                      </div>
+                    )}
+                    <div className="p-5 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-serif text-lg font-bold text-stone-900">
+                          {dish.name}
+                        </h4>
+                        <Utensils className="w-4 h-4 text-amber-600 shrink-0 mt-1" />
+                      </div>
+
+                      <p className="text-sm text-stone-600 leading-relaxed">
+                        {dish.description}
+                      </p>
+                    </div>
+
+                    <div className="p-4 bg-amber-50/60 border-t border-amber-100 text-xs text-amber-900 font-medium">
+                      <span className="font-bold text-amber-950 block mb-0.5">Cultural Importance:</span>
+                      {dish.culturalImportance}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: TRADITIONAL DRESSING STYLE */}
+          {activeTab === 'dressing' && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-7 space-y-6">
+                  <div>
+                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mb-1">
+                      Traditional Attire & Textiles of {state.name}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-stone-500">
+                      {state.dressing.culturalSignificance}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-2">
+                      <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Men's Attire</span>
+                      <h4 className="font-serif text-base font-bold text-stone-900">
+                        {state.dressing.menClothing.name}
+                      </h4>
+                      <p className="text-xs text-stone-600 leading-relaxed">
+                        {state.dressing.menClothing.description}
+                      </p>
+                    </div>
+
+                    <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-2">
+                      <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Women's Attire</span>
+                      <h4 className="font-serif text-base font-bold text-stone-900">
+                        {state.dressing.womenClothing.name}
+                      </h4>
+                      <p className="text-xs text-stone-600 leading-relaxed">
+                        {state.dressing.womenClothing.description}
+                      </p>
+                      {state.dressing.womenClothing.sareeStyles && (
+                        <div className="pt-2 text-[11px] text-stone-500 border-t border-stone-100">
+                          <strong className="text-stone-700">Draping Style:</strong> {state.dressing.womenClothing.sareeStyles}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-3">
+                    <h4 className="font-serif font-bold text-base text-amber-950">
+                      Regional Handloom Weaves & Fabric Art
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {state.dressing.regionalTextiles.map((textile, idx) => (
+                        <div key={idx} className="p-3 bg-stone-50 rounded-lg border border-stone-200/60">
+                          <h5 className="font-serif font-bold text-sm text-stone-900 mb-1">{textile.name}</h5>
+                          <p className="text-xs text-stone-600 leading-relaxed">{textile.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 space-y-4">
+                  <VisualCard
+                    src={visuals.topics.dressingImage}
+                    alt={`${state.name} Handloom & Traditional Attire`}
+                    title={state.dressing.regionalTextiles[0]?.name || `${state.name} Silk Weave`}
+                    subtitle={state.dressing.womenClothing.name}
+                    category="Heritage Textile"
+                    aspectRatio="portrait"
+                    badge="Attire Reference"
+                    onClick={() => {
+                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
+                    }}
+                  />
+
+                  <div className="p-5 bg-amber-50/60 rounded-xl border border-amber-200/60">
+                    <h4 className="font-serif font-bold text-sm text-amber-950 mb-2">Traditional Ornaments & Jewelry</h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {state.dressing.traditionalOrnaments.map((ornament, idx) => (
+                        <span 
+                          key={idx}
+                          className="px-2.5 py-1 text-xs font-medium bg-white text-stone-800 rounded border border-amber-200 shadow-2xs"
+                        >
+                          {ornament}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: FAMOUS FESTIVALS */}
+          {activeTab === 'festivals' && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div className="lg:col-span-7 space-y-2">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                    Festivals & Grand Celebrations of {state.name}
+                  </h3>
+                  <p className="text-sm text-stone-600">
+                    Sacred seasons honoring cosmic alignments, agricultural fertility, and ancient mythology.
+                  </p>
+                </div>
+
+                <div className="lg:col-span-5">
+                  <VisualCard
+                    src={visuals.topics.festivalImage}
+                    alt={`Festival Celebrations in ${state.name}`}
+                    title={state.festivals[0]?.name || 'Grand Festival'}
+                    subtitle={`${state.festivals[0]?.timeOfYear || 'Seasonal'} Celebration`}
+                    category="Festival Reference"
+                    aspectRatio="video"
+                    badge="Visual Reference"
+                    onClick={() => {
+                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {state.festivals.map((fest, idx) => (
+                  <div 
+                    key={idx}
+                    className="bg-white rounded-xl border border-stone-200 p-5 shadow-2xs flex flex-col justify-between space-y-4 hover:border-amber-400 transition-colors group overflow-hidden"
+                  >
+                    {fest.image && (
+                      <div className="h-44 w-[calc(100%+2.5rem)] -mt-5 -mx-5 mb-2 overflow-hidden relative">
+                        <img
+                          src={fest.image}
+                          alt={fest.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                        <span className="absolute bottom-2 left-3 text-[11px] font-semibold text-amber-300 drop-shadow">
+                          Authentic Regional Festival
+                        </span>
+                      </div>
+                    )}
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                          {fest.timeOfYear}
+                        </span>
+                        <Calendar className="w-4 h-4 text-stone-400" />
+                      </div>
+                      <h4 className="font-serif text-xl font-bold text-stone-900 mt-2 mb-2">
+                        {fest.name}
+                      </h4>
+                      <p className="text-sm text-stone-600 leading-relaxed">
+                        {fest.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-stone-100 text-xs text-stone-700">
+                      <strong className="text-amber-900">Cultural Importance:</strong> {fest.culturalImportance}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: DANCE AND MUSIC */}
+          {activeTab === 'dance' && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-gradient-to-r from-amber-900 to-stone-900 text-white rounded-2xl overflow-hidden shadow-md items-center">
+                <div className="lg:col-span-7 p-6 sm:p-8 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Highlight Performing Art</span>
+                  </div>
+                  <h3 className="font-cinzel text-2xl sm:text-3xl font-bold text-white">
+                    {state.danceMusic.highlightDance.name}
+                  </h3>
+                  <p className="text-sm text-amber-100/90 leading-relaxed font-sans">
+                    {state.danceMusic.highlightDance.description}
+                  </p>
+                  <div className="pt-2 text-xs text-amber-300">
+                    Category: <strong>{state.danceMusic.highlightDance.category} Performance</strong>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 h-full min-h-[220px]">
+                  <VisualCard
+                    src={visuals.topics.danceImage}
+                    alt={`${state.danceMusic.highlightDance.name} Performance`}
+                    title={state.danceMusic.highlightDance.name}
+                    subtitle={`Living Dance Tradition of ${state.name}`}
+                    category="Performing Arts"
+                    aspectRatio="video"
+                    className="h-full rounded-none"
+                    onClick={() => {
+                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-3">
+                  <h4 className="font-serif font-bold text-base text-amber-900">
+                    Classical Dance Forms
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {state.danceMusic.classicalDances.map((d, i) => (
+                      <span key={i} className="px-3 py-1 text-xs font-semibold bg-amber-50 text-amber-900 rounded-md border border-amber-200">
+                        {d}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-3">
+                  <h4 className="font-serif font-bold text-base text-amber-900">
+                    Folk Dance Forms
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {state.danceMusic.folkDances.map((d, i) => (
+                      <span key={i} className="px-3 py-1 text-xs font-medium bg-stone-100 text-stone-800 rounded-md border border-stone-200">
+                        {d}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-3">
+                <h4 className="font-serif font-bold text-base text-stone-900">
+                  Traditional Musical Instruments & Heritage
+                </h4>
+                <p className="text-sm text-stone-600 leading-relaxed mb-3">
+                  {state.danceMusic.musicalTraditions}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-stone-100">
+                  {state.danceMusic.instruments.map((inst, i) => (
+                    <span key={i} className="px-3 py-1 text-xs font-medium bg-stone-50 text-stone-700 rounded-md border border-stone-200">
+                      {inst}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 7: HISTORICAL PLACES AND TEMPLES */}
+          {activeTab === 'places' && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                    Historical Monuments & Sacred Temples of {state.name}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-500">
+                    Stone chronicles of imperial dynasties, spiritual sanctuaries, and UNESCO World Heritage sites
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                {state.places.map((place, idx) => (
+                  <div 
+                    key={idx}
+                    className="bg-white rounded-xl border border-stone-200 p-6 shadow-2xs space-y-4 hover:border-amber-400 transition-colors"
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                      <div className="md:col-span-8 space-y-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="font-serif text-xl font-bold text-stone-900">
+                            {place.name}
+                          </h4>
+                          {place.isUnesco && (
+                            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-amber-700 text-white">
+                              UNESCO World Heritage
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="text-xs font-medium text-stone-500">
+                          {place.location} · {place.type}
+                        </div>
+
+                        <p className="text-sm text-stone-700 leading-relaxed">
+                          {place.historicalDescription}
+                        </p>
+
+                        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-t border-stone-100">
+                          <div>
+                            <strong className="text-stone-900">Architectural Style:</strong>{' '}
+                            <span className="text-stone-600">{place.architecturalStyle}</span>
+                          </div>
+                          <div className="text-amber-800">
+                            <strong>Significance:</strong> {place.culturalImportance}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="md:col-span-4">
+                        <VisualCard
+                          src={idx === 0 ? visuals.topics.placesImage : visuals.heroBackdrop}
+                          alt={place.name}
+                          title={place.name}
+                          subtitle={place.location}
+                          category={place.type}
+                          aspectRatio="video"
+                          onClick={() => {
+                            if (tabGalleryPhotos[idx]) openLightbox(tabGalleryPhotos[idx], idx);
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 8: ART AND HANDICRAFTS */}
+          {activeTab === 'art' && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div className="lg:col-span-7 space-y-2">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                    Art, Metallurgy & Handicrafts of {state.name}
+                  </h3>
+                  <p className="text-sm text-stone-600">
+                    Centuries of guild mastery in stone, metal, natural dyes, silk fibers, and woodcarving.
+                  </p>
+                </div>
+
+                <div className="lg:col-span-5">
+                  <VisualCard
+                    src={visuals.topics.artImage}
+                    alt={`Art and Craft of ${state.name}`}
+                    title={state.artHandicrafts[0]?.name || 'Traditional Craft'}
+                    subtitle={`${state.artHandicrafts[0]?.type || 'Indigenous Craft'} Tradition`}
+                    category="Artisanal Heritage"
+                    aspectRatio="video"
+                    badge="Visual Reference"
+                    onClick={() => {
+                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {state.artHandicrafts.map((craft, idx) => (
+                  <div 
+                    key={idx}
+                    className="bg-white rounded-xl border border-stone-200 p-5 shadow-2xs flex flex-col justify-between space-y-3"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-stone-100 text-stone-700 border border-stone-200">
+                          {craft.type}
+                        </span>
+                        <Palette className="w-4 h-4 text-amber-600" />
+                      </div>
+                      <h4 className="font-serif text-lg font-bold text-stone-900 mb-2">
+                        {craft.name}
+                      </h4>
+                      <p className="text-sm text-stone-600 leading-relaxed">
+                        {craft.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-stone-100 text-xs text-amber-900">
+                      <strong>Cultural Importance:</strong> {craft.culturalImportance}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* DYNAMIC PHOTO GALLERY GRID (NEW USER FEATURE) */}
+          {tabGalleryPhotos.length > 0 && (
+            <div className="pt-8 border-t border-stone-200 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-md bg-amber-600/10 text-amber-800">
+                    <Camera className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="font-serif font-bold text-lg text-stone-900">
+                      Visual Archive: {getTabHumanLabel(activeTab)}
+                    </h4>
+                    <p className="text-xs text-stone-500">
+                      Curated high-resolution photographic references for {state.name}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs text-stone-500">
+                  <Layers className="w-3.5 h-3.5 text-amber-600" />
+                  <span>{tabGalleryPhotos.length} Visual References · Click to enlarge</span>
+                </div>
+              </div>
+
+              {/* Dynamic Photo Gallery Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {tabGalleryPhotos.map((photo, pIdx) => (
+                  <div
+                    key={photo.id}
+                    onClick={() => openLightbox(photo, pIdx)}
+                    className="group relative bg-stone-950 rounded-xl overflow-hidden aspect-[16/10] cursor-pointer shadow-xs hover:shadow-lg transition-all duration-300 border border-stone-200 hover:border-amber-400"
+                  >
+                    <img
+                      src={photo.imageUrl}
+                      alt={photo.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                    />
+
+                    {/* Gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/30 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
+
+                    {/* Top right zoom button */}
+                    <div className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs">
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </div>
+
+                    {/* Content text */}
+                    <div className="absolute bottom-0 inset-x-0 p-3.5 text-white space-y-0.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">
+                        {photo.category}
+                      </span>
+                      <h5 className="font-serif font-bold text-sm text-white group-hover:text-amber-200 transition-colors line-clamp-1">
+                        {photo.title}
+                      </h5>
+                      <p className="text-[11px] text-stone-300 line-clamp-1 font-sans">
+                        {photo.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Modal Bottom Footer */}
+        <div className="px-6 py-4 bg-stone-100/90 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-600">
+          <div>
+            Exploring <strong className="text-stone-900">{state.name}</strong> · Bharat Darshan Cultural Archive
+          </div>
+          <button
+            onClick={onClose}
+            className="px-5 py-2 bg-stone-900 hover:bg-stone-800 text-white font-medium rounded-lg transition-colors cursor-pointer"
+          >
+            Close Explorer
+          </button>
+        </div>
+      </div>
+
+      {/* FULLSCREEN LIGHTBOX FOR GALLERY PHOTOS */}
+      {lightboxPhoto && (
+        <div 
+          className="fixed inset-0 z-60 bg-stone-950/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+        >
+          {/* Close Lightbox */}
+          <button
+            onClick={() => setLightboxPhoto(null)}
+            className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/20 transition-colors cursor-pointer"
+            aria-label="Close photo preview"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {/* Navigation Prev Button */}
+          <button
+            onClick={handlePrevLightbox}
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/20 transition-colors cursor-pointer"
+            aria-label="Previous photo"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          {/* Navigation Next Button */}
+          <button
+            onClick={handleNextLightbox}
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/20 transition-colors cursor-pointer"
+            aria-label="Next photo"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+
+          <div className="bg-[#FAF7F2] rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl border border-stone-200 relative text-stone-900 max-h-[90vh] flex flex-col">
+            <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full bg-stone-950 overflow-hidden flex items-center justify-center">
+              <img
+                src={lightboxPhoto.imageUrl}
+                alt={lightboxPhoto.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-2 bg-[#FAF7F2] overflow-y-auto">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200">
+                  {lightboxPhoto.category} · {state.name}
+                </span>
+
+                <span className="text-xs text-stone-500 font-mono">
+                  {lightboxIndex + 1} of {tabGalleryPhotos.length}
+                </span>
+              </div>
+
+              <h3 className="font-cinzel text-xl sm:text-2xl font-bold text-stone-900">
+                {lightboxPhoto.title}
+              </h3>
+
+              <p className="text-xs sm:text-sm text-stone-600 font-serif italic">
+                {lightboxPhoto.subtitle}
+              </p>
+
+              <p className="text-xs sm:text-sm text-stone-700 leading-relaxed font-sans pt-1 border-t border-stone-200">
+                {lightboxPhoto.description}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
