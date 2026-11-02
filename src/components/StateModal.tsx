@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { StateData } from '../types/culture';
 import { 
   getStateVisuals, 
@@ -9,15 +9,24 @@ import {
   resolveFestivalImage,
   resolveDanceImage,
   resolveDressingImage,
-  resolveArtImage
+  resolveArtImage,
+  RANI_KI_VAV_IMG,
+  SUN_TEMPLE_MODHERA_IMG,
+  RANN_OF_KUTCH_IMG,
+  MENS_ATTIRE_GUJARAT_IMG,
+  KONARK_IMG,
+  JAGANNATH_IMG,
+  MENS_ATTIRE_EASTERN_IMG
 } from '../data/stateVisuals';
 import { VisualCard } from './VisualCard';
 import { CinematicPlaceViewer } from './CinematicPlaceViewer';
+import { CinematicGallery, CinematicPhotoItem } from './CinematicGallery';
 import { getPlaceMultiGallery } from '../data/placeGalleries';
+import { getStateCategoryGallery } from '../data/categoryGalleries';
 import { 
   X, Bookmark, Share2, Sparkles, Utensils, Shirt, Music, 
   Landmark, Palette, Calendar, Info, ArrowRight, Camera, 
-  ZoomIn, ChevronLeft, ChevronRight, Layers
+  ZoomIn, ChevronLeft, ChevronRight, Layers, Play, Pause, Film
 } from 'lucide-react';
 
 interface StateModalProps {
@@ -58,6 +67,120 @@ export const StateModal: React.FC<StateModalProps> = ({
   }, [isOpen]);
 
   const visuals = state ? getStateVisuals(state.id, state.name, state.region) : null;
+  const [headerIndex, setHeaderIndex] = useState<number>(0);
+  const [isHeaderPlaying, setIsHeaderPlaying] = useState<boolean>(true);
+
+  // Reset header slide index whenever state changes
+  useEffect(() => {
+    setHeaderIndex(0);
+    setIsHeaderPlaying(true);
+  }, [state?.id]);
+
+  // Compute 4+ authentic cinematic slides for the state modal header
+  const headerSlides = useMemo(() => {
+    if (!state || !visuals) return [];
+
+    if (state.id === 'GJ') {
+      return [
+        {
+          url: RANI_KI_VAV_IMG,
+          title: 'Rani ki Vav (The Queen’s Stepwell)',
+          subtitle: 'Patan, Gujarat · 11th-Century Subterranean Stepwell',
+          tag: 'UNESCO World Heritage'
+        },
+        {
+          url: SUN_TEMPLE_MODHERA_IMG,
+          title: 'Sun Temple & Surya Kund',
+          subtitle: 'Modhera, Mehsana · Solanki Equinox Architecture',
+          tag: 'Ancient Solar Sanctuary'
+        },
+        {
+          url: RANN_OF_KUTCH_IMG,
+          title: 'Great Rann of Kutch',
+          subtitle: 'Kutch, Gujarat · Boundless White Salt Desert',
+          tag: 'White Salt Desert'
+        },
+        {
+          url: MENS_ATTIRE_GUJARAT_IMG,
+          title: "Men's Embroidered Kediyu & Chorno",
+          subtitle: 'Traditional Kutchi Cultural Attire & Mirrorwork',
+          tag: "Men's Cultural Attire"
+        }
+      ];
+    }
+
+    if (state.id === 'OD') {
+      return [
+        {
+          url: KONARK_IMG,
+          title: 'Konark Sun Temple',
+          subtitle: 'Puri District, Odisha · 13th-Century Kalinga Marvel',
+          tag: 'UNESCO World Heritage'
+        },
+        {
+          url: JAGANNATH_IMG,
+          title: 'Shree Jagannath Temple',
+          subtitle: 'Puri, Odisha · Sacred 12th-Century Char Dham Shrine',
+          tag: 'Sacred Sanctum'
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=80',
+          title: 'Lingaraj Temple & Khandagiri',
+          subtitle: 'Bhubaneswar, Odisha · 180-foot Kalinga Sandstone Tower',
+          tag: 'Ekamra Kshetra'
+        },
+        {
+          url: MENS_ATTIRE_EASTERN_IMG,
+          title: "Men's Handloom Dhoti & Sambalpuri Gamucha",
+          subtitle: 'Traditional Eastern Attire & Handloom Heritage',
+          tag: "Men's Cultural Attire"
+        }
+      ];
+    }
+
+    // Curated high-res sequence for every other state
+    const aboutPhotos = getStateCategoryGallery(state, 'about');
+    const dressingPhotos = getStateCategoryGallery(state, 'dressing');
+    const placesPhotos = state.places[0] ? getPlaceMultiGallery(state.places[0], state) : [];
+
+    return [
+      {
+        url: visuals.heroBackdrop,
+        title: visuals.landmarkTitle,
+        subtitle: visuals.landmarkLocation,
+        tag: 'Landmark Horizon'
+      },
+      {
+        url: placesPhotos[1]?.url || visuals.topics.placesImage || visuals.heroBackdrop,
+        title: state.places[0]?.name || `${state.name} Heritage`,
+        subtitle: state.places[0]?.location || `${state.region} Region`,
+        tag: state.places[0]?.type || 'Heritage Site'
+      },
+      {
+        url: aboutPhotos[1]?.url || visuals.topics.aboutImage || visuals.heroBackdrop,
+        title: `${state.name} Dynastic Architecture`,
+        subtitle: state.capital,
+        tag: 'Dynastic Architecture'
+      },
+      {
+        url: dressingPhotos[0]?.url || visuals.topics.dressingImage || visuals.heroBackdrop,
+        title: dressingPhotos[0]?.title || state.dressing.menClothing.name || `${state.name} Attire`,
+        subtitle: `Living Cultural Attire of ${state.name}`,
+        tag: "Men's Cultural Attire"
+      }
+    ];
+  }, [state, visuals]);
+
+  // Auto-advance header slides every 4.5 seconds
+  useEffect(() => {
+    if (!isHeaderPlaying || headerSlides.length <= 1 || !isOpen) return;
+    const interval = setInterval(() => {
+      setHeaderIndex((prev) => (prev + 1) % headerSlides.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [isHeaderPlaying, headerSlides.length, isOpen]);
+
+  const currentHeaderSlide = headerSlides[headerIndex] || headerSlides[0];
   const tabGalleryPhotos: GalleryPhotoItem[] = state ? (
     activeTab === 'places'
       ? state.places.flatMap((place, pIdx) => 
@@ -70,8 +193,27 @@ export const StateModal: React.FC<StateModalProps> = ({
             description: photo.caption
           }))
         )
-      : getStateTabGallery(state, activeTab)
+      : getStateCategoryGallery(state, activeTab as any).map((item, idx) => ({
+          id: `tab-photo-${state.id}-${activeTab}-${idx}`,
+          title: item.title,
+          subtitle: item.subtitle || `${state.name} Cultural Heritage`,
+          imageUrl: item.url,
+          category: item.category || item.tag || 'Cultural Heritage',
+          description: item.description || ''
+        }))
   ) : [];
+
+  const handleCinematicPhotoClick = (item: CinematicPhotoItem, idx: number) => {
+    if (!state) return;
+    openLightbox({
+      id: `cinematic-${activeTab}-${idx}-${Date.now()}`,
+      title: item.title,
+      subtitle: item.subtitle || `${state.name} Cultural Heritage`,
+      imageUrl: item.url,
+      category: item.category || item.tag || 'Cultural Heritage',
+      description: item.description || ''
+    }, idx);
+  };
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -145,20 +287,34 @@ export const StateModal: React.FC<StateModalProps> = ({
         role="dialog"
         aria-modal="true"
       >
-        {/* Modal Top Header Bar with Background Photographic Reference */}
-        <div className="relative overflow-hidden min-h-[170px] sm:min-h-[210px] px-6 py-6 sm:px-8 sm:py-8 text-white flex flex-col justify-between">
-          {/* Photographic Background Image */}
-          <img
-            src={visuals.heroBackdrop}
-            alt={visuals.landmarkTitle}
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center scale-105"
-          />
+        {/* Modal Top Header Bar with Cinematic Rotating Multi-Image Heritage Showcase */}
+        <div className="relative overflow-hidden min-h-[190px] sm:min-h-[230px] px-6 py-6 sm:px-8 sm:py-8 text-white flex flex-col justify-between group/header">
+          {/* Multi-Photo Slideshow Background with Ken-Burns Motion & Smooth Crossfades */}
+          {headerSlides.map((slide, idx) => {
+            const isActive = idx === headerIndex;
+            return (
+              <div
+                key={idx}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                  isActive ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'
+                }`}
+              >
+                <img
+                  src={slide.url}
+                  alt={slide.title}
+                  referrerPolicy="no-referrer"
+                  className={`w-full h-full object-cover object-center transform transition-transform duration-5000 ease-out ${
+                    isActive ? 'scale-108' : 'scale-100'
+                  }`}
+                />
+              </div>
+            );
+          })}
 
           {/* Deep Dark Translucent Gradients for Legibility */}
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/75 to-stone-950/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/75 to-stone-950/50 pointer-events-none" />
           <div 
-            className="absolute inset-0 opacity-40 mix-blend-multiply"
+            className="absolute inset-0 opacity-30 mix-blend-multiply pointer-events-none"
             style={{ backgroundColor: state.mapColor }}
           />
 
@@ -171,6 +327,16 @@ export const StateModal: React.FC<StateModalProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
+              {/* Slideshow Play/Pause Toggle */}
+              <button
+                onClick={() => setIsHeaderPlaying(!isHeaderPlaying)}
+                aria-label={isHeaderPlaying ? 'Pause header slideshow' : 'Play header slideshow'}
+                className="p-2 rounded-lg bg-black/40 hover:bg-black/60 border border-white/20 text-white transition-colors cursor-pointer backdrop-blur-sm"
+                title={isHeaderPlaying ? 'Pause background rotation' : 'Play background rotation'}
+              >
+                {isHeaderPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+              </button>
+
               {/* Compare Button */}
               <button
                 onClick={() => onCompareState(state)}
@@ -223,7 +389,23 @@ export const StateModal: React.FC<StateModalProps> = ({
             </div>
           )}
 
-          {/* State Title & Tagline with Landmark Caption */}
+          {/* Left/Right Slide Arrows (Visible on hover) */}
+          <button
+            onClick={() => setHeaderIndex((prev) => (prev - 1 + headerSlides.length) % headerSlides.length)}
+            aria-label="Previous landmark photo"
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/50 hover:bg-black/80 text-white border border-white/20 opacity-0 group-hover/header:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer shadow-md"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => setHeaderIndex((prev) => (prev + 1) % headerSlides.length)}
+            aria-label="Next landmark photo"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/50 hover:bg-black/80 text-white border border-white/20 opacity-0 group-hover/header:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer shadow-md"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          {/* State Title & Tagline with Dynamic Multi-Image Caption Pill & Dots */}
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1">
               <h2 className="font-cinzel text-3xl sm:text-4xl md:text-5xl font-bold tracking-wide text-white drop-shadow-sm">
@@ -245,10 +427,33 @@ export const StateModal: React.FC<StateModalProps> = ({
               </div>
             </div>
 
-            {/* Reference Landmark Caption Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/50 border border-white/20 backdrop-blur-md text-xs text-amber-200/90 self-start sm:self-end">
-              <Camera className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span className="truncate max-w-[240px] sm:max-w-xs">{visuals.landmarkTitle}</span>
+            {/* Dynamic Cinematic Photo Caption Pill & Slide Indicators */}
+            <div className="flex flex-col items-start sm:items-end gap-2 self-start sm:self-end">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/60 border border-white/25 backdrop-blur-md text-xs text-amber-200/95 shadow-md">
+                <Film className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-pulse" />
+                <span className="truncate max-w-[220px] sm:max-w-xs font-medium">
+                  {currentHeaderSlide?.title || visuals.landmarkTitle}
+                </span>
+                <span className="text-stone-400 font-mono text-[10px]">
+                  {headerIndex + 1}/{headerSlides.length}
+                </span>
+              </div>
+
+              {/* Slide Indicator Dots */}
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/40 backdrop-blur-xs border border-white/10">
+                {headerSlides.map((_, dotIdx) => (
+                  <button
+                    key={dotIdx}
+                    onClick={() => setHeaderIndex(dotIdx)}
+                    aria-label={`Go to slide ${dotIdx + 1}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      dotIdx === headerIndex
+                        ? 'w-5 bg-amber-400'
+                        : 'w-1.5 bg-white/40 hover:bg-white/70'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -290,17 +495,13 @@ export const StateModal: React.FC<StateModalProps> = ({
                 </div>
 
                 <div className="lg:col-span-5">
-                  <VisualCard
-                    src={visuals.topics.aboutImage}
-                    alt={`${state.name} Architectural Landscape`}
-                    title={visuals.landmarkTitle}
-                    subtitle={visuals.landmarkLocation}
-                    category="Heritage Landscape"
+                  <CinematicGallery
+                    title="Heritage Horizons & Shrines"
+                    subtitle={`Curated landmarks of ${state.name}`}
+                    photos={getStateCategoryGallery(state, 'about')}
                     aspectRatio="video"
-                    badge="Visual Reference"
-                    onClick={() => {
-                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
-                    }}
+                    badge="Landmark Archive"
+                    onPhotoClick={handleCinematicPhotoClick}
                   />
                 </div>
               </div>
@@ -395,17 +596,13 @@ export const StateModal: React.FC<StateModalProps> = ({
                 </div>
 
                 <div className="lg:col-span-4 space-y-4">
-                  <VisualCard
-                    src={visuals.topics.aboutImage}
-                    alt={`${state.name} Folk Lore & Traditions`}
-                    title={`Folk Heritage of ${state.name}`}
-                    subtitle="Living traditions passed through generations"
-                    category="Folk Lore"
+                  <CinematicGallery
+                    title="Living Customs & Folklore"
+                    subtitle={`Cultural traditions of ${state.name}`}
+                    photos={getStateCategoryGallery(state, 'culture')}
                     aspectRatio="portrait"
-                    badge="Cultural Reference"
-                    onClick={() => {
-                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
-                    }}
+                    badge="Folklore Archive"
+                    onPhotoClick={handleCinematicPhotoClick}
                   />
                   <div className="p-4 bg-amber-50/60 rounded-xl border border-amber-200/60 text-xs text-stone-700">
                     <strong className="text-amber-950 block mb-1">Local Lifestyle:</strong>
@@ -456,18 +653,14 @@ export const StateModal: React.FC<StateModalProps> = ({
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 h-full min-h-[200px]">
-                  <VisualCard
-                    src={visuals.topics.foodImage}
-                    alt={`Culinary Heritage of ${state.name}`}
-                    title={state.food[0]?.name || `${state.name} Traditional Dish`}
-                    subtitle={`Authentic feast of ${state.name}`}
-                    category="Traditional Cuisine"
+                <div className="lg:col-span-5 p-2 sm:p-4">
+                  <CinematicGallery
+                    title="Gastronomic Heritage"
+                    subtitle={`Indigenous delicacies of ${state.name}`}
+                    photos={getStateCategoryGallery(state, 'food')}
                     aspectRatio="video"
-                    className="h-full rounded-none"
-                    onClick={() => {
-                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
-                    }}
+                    badge="Culinary Reel"
+                    onPhotoClick={handleCinematicPhotoClick}
                   />
                 </div>
               </div>
@@ -574,26 +767,32 @@ export const StateModal: React.FC<StateModalProps> = ({
                 </div>
 
                 <div className="lg:col-span-5 space-y-4">
-                  <VisualCard
-                    src={visuals.topics.dressingImage}
-                    alt={`${state.name} Handloom & Traditional Attire`}
-                    title={state.dressing.regionalTextiles[0]?.name || `${state.name} Silk Weave`}
-                    subtitle={state.dressing.womenClothing.name}
-                    category="Heritage Textile"
+                  <CinematicGallery
+                    title="Men's & Women's Cultural Attire"
+                    subtitle={`Authentic attire & handlooms of ${state.name}`}
+                    photos={getStateCategoryGallery(state, 'dressing')}
                     aspectRatio="portrait"
-                    badge="Attire Reference"
-                    onClick={() => {
-                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
-                    }}
+                    badge="Attire & Loom"
+                    onPhotoClick={handleCinematicPhotoClick}
                   />
 
-                  <div className="p-5 bg-amber-50/60 rounded-xl border border-amber-200/60">
+                  <div className="p-4 bg-amber-50/70 rounded-xl border border-amber-200/70 text-xs text-stone-800 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-amber-950 font-bold">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+                      <span>Men's Cultural Attire Tradition</span>
+                    </div>
+                    <p className="text-stone-700 leading-relaxed">
+                      <strong className="text-stone-900">{state.dressing.menClothing.name}:</strong> {state.dressing.menClothing.description}
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-white rounded-xl border border-stone-200 text-xs">
                     <h4 className="font-serif font-bold text-sm text-amber-950 mb-2">Traditional Ornaments & Jewelry</h4>
                     <div className="flex flex-wrap gap-1.5">
                       {state.dressing.traditionalOrnaments.map((ornament, idx) => (
                         <span 
                           key={idx}
-                          className="px-2.5 py-1 text-xs font-medium bg-white text-stone-800 rounded border border-amber-200 shadow-2xs"
+                          className="px-2.5 py-1 text-xs font-medium bg-stone-50 text-stone-800 rounded border border-stone-200 shadow-2xs"
                         >
                           {ornament}
                         </span>
@@ -699,18 +898,14 @@ export const StateModal: React.FC<StateModalProps> = ({
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 h-full min-h-[220px]">
-                  <VisualCard
-                    src={visuals.topics.danceImage}
-                    alt={`${state.danceMusic.highlightDance.name} Performance`}
-                    title={state.danceMusic.highlightDance.name}
-                    subtitle={`Living Dance Tradition of ${state.name}`}
-                    category="Performing Arts"
+                <div className="lg:col-span-5 p-2 sm:p-4">
+                  <CinematicGallery
+                    title="Performing Arts Archive"
+                    subtitle={`Living classical & folk dances of ${state.name}`}
+                    photos={getStateCategoryGallery(state, 'dance')}
                     aspectRatio="video"
-                    className="h-full rounded-none"
-                    onClick={() => {
-                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
-                    }}
+                    badge="Performing Arts"
+                    onPhotoClick={handleCinematicPhotoClick}
                   />
                 </div>
               </div>
@@ -853,17 +1048,13 @@ export const StateModal: React.FC<StateModalProps> = ({
                 </div>
 
                 <div className="lg:col-span-5">
-                  <VisualCard
-                    src={visuals.topics.artImage}
-                    alt={`Art and Craft of ${state.name}`}
-                    title={state.artHandicrafts[0]?.name || 'Traditional Craft'}
-                    subtitle={`${state.artHandicrafts[0]?.type || 'Indigenous Craft'} Tradition`}
-                    category="Artisanal Heritage"
+                  <CinematicGallery
+                    title="Artisanal Mastery & Metallurgy"
+                    subtitle={`Guild traditions of ${state.name}`}
+                    photos={getStateCategoryGallery(state, 'art')}
                     aspectRatio="video"
-                    badge="Visual Reference"
-                    onClick={() => {
-                      if (tabGalleryPhotos[0]) openLightbox(tabGalleryPhotos[0], 0);
-                    }}
+                    badge="Handicraft Reel"
+                    onPhotoClick={handleCinematicPhotoClick}
                   />
                 </div>
               </div>

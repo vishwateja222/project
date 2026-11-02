@@ -32,12 +32,34 @@ export const TAJ_IMG = '/src/assets/images/hero_taj_mahal_1793516991379.jpg';
 export const HAMPI_IMG = '/src/assets/images/hero_hampi_ruins_1793516992820.jpg';
 export const MYSORE_IMG = '/src/assets/images/hero_mysore_palace_1793516993512.jpg';
 export const VARANASI_IMG = '/src/assets/images/hero_varanasi_ghats_1793516993529.jpg';
-export const KONARK_IMG = '/src/assets/images/hero_konark_temple_1793516993610.jpg';
+
+// Konark Sun Temple Authentic Multi-View Assets
+export const KONARK_WHEEL_IMG = '/src/assets/images/konark_wheel_1793626268686.jpg';
+export const KONARK_JAGAMOHANA_IMG = '/src/assets/images/konark_jagamohana_1793626282024.jpg';
+export const KONARK_NATAMANDIRA_IMG = '/src/assets/images/konark_natamandira_1793626295706.jpg';
+export const KONARK_HORSES_IMG = '/src/assets/images/konark_horses_1793626310296.jpg';
+export const KONARK_IMG = KONARK_WHEEL_IMG;
+
+// Jammu and Kashmir Authentic Diverse Cultural Assets
+export const JK_DAL_LAKE_IMG = '/src/assets/images/jk_dal_lake_1793626392673.jpg';
+export const JK_MARTAND_TEMPLE_IMG = '/src/assets/images/jk_martand_temple_1793626406516.jpg';
+export const JK_CULTURAL_ETHOS_IMG = '/src/assets/images/jk_cultural_ethos_1793626420860.jpg';
+export const JK_TOPOGRAPHY_GULMARG_IMG = '/src/assets/images/jk_topography_gulmarg_1793626435178.jpg';
+
 export const PONGAL_IMG = '/src/assets/images/festival_pongal_tamil_nadu_1793519817527.jpg';
 export const JAGANNATH_IMG = '/src/assets/images/jagannath_temple_puri_1793524052727.jpg';
 export const GOLDEN_TEMPLE_IMG = '/src/assets/images/golden_temple_amritsar_1793524053424.jpg';
 export const BRIHADEESWARAR_IMG = '/src/assets/images/brihadeeswarar_thanjavur_1793524055252.jpg';
 export const RED_FORT_IMG = '/src/assets/images/red_fort_delhi_1793524053298.jpg';
+export const MENS_ATTIRE_SOUTH_IMG = '/src/assets/images/mens_attire_south_veshti_1793624803598.jpg';
+export const MENS_ATTIRE_PUNJAB_IMG = '/src/assets/images/mens_attire_punjab_kurta_turban_1793624804037.jpg';
+export const MENS_ATTIRE_RAJASTHAN_IMG = '/src/assets/images/mens_attire_rajasthan_angrakha_safa_1793624805613.jpg';
+export const MENS_ATTIRE_EASTERN_IMG = '/src/assets/images/mens_attire_eastern_dhoti_gamucha_1793624805627.jpg';
+export const RANI_KI_VAV_IMG = '/src/assets/images/rani_ki_vav_stepwell_gujarat_1793625331241.jpg';
+export const SUN_TEMPLE_MODHERA_IMG = '/src/assets/images/sun_temple_modhera_gujarat_1793625345947.jpg';
+export const RANN_OF_KUTCH_IMG = '/src/assets/images/rann_kutch_white_salt_desert_1793625359385.jpg';
+export const MENS_ATTIRE_GUJARAT_IMG = '/src/assets/images/mens_attire_gujarat_kediyu_1793625374129.jpg';
+export const GUJARATI_THALI_IMG = '/src/assets/images/gujarati_thali_dhokla_khandvi_1793625388834.jpg';
 
 // Curated high-resolution thematic photography
 export const THEMATIC_PHOTOS = {
@@ -97,7 +119,7 @@ export const STATE_VISUALS_MAP: Record<string, StateVisualEntry> = {
     topics: {
       aboutImage: HAMPI_IMG,
       foodImage: THEMATIC_PHOTOS.dosaCrisp,
-      dressingImage: THEMATIC_PHOTOS.sareeSilk,
+      dressingImage: MENS_ATTIRE_SOUTH_IMG,
       festivalImage: MYSORE_IMG,
       danceImage: HAMPI_IMG,
       placesImage: HAMPI_IMG,
@@ -111,7 +133,7 @@ export const STATE_VISUALS_MAP: Record<string, StateVisualEntry> = {
     topics: {
       aboutImage: THEMATIC_PHOTOS.templeGopuram,
       foodImage: THEMATIC_PHOTOS.idliSambar,
-      dressingImage: THEMATIC_PHOTOS.sareeSilk,
+      dressingImage: MENS_ATTIRE_SOUTH_IMG,
       festivalImage: PONGAL_IMG,
       danceImage: THEMATIC_PHOTOS.danceClassical,
       placesImage: BRIHADEESWARAR_IMG,
@@ -139,7 +161,7 @@ export const STATE_VISUALS_MAP: Record<string, StateVisualEntry> = {
     topics: {
       aboutImage: THEMATIC_PHOTOS.templeGopuram,
       foodImage: THEMATIC_PHOTOS.foodThali,
-      dressingImage: THEMATIC_PHOTOS.sareeSilk,
+      dressingImage: MENS_ATTIRE_SOUTH_IMG,
       festivalImage: THEMATIC_PHOTOS.templeGopuram,
       danceImage: THEMATIC_PHOTOS.danceClassical,
       placesImage: THEMATIC_PHOTOS.templeGopuram,
@@ -169,7 +191,7 @@ export const STATE_VISUALS_MAP: Record<string, StateVisualEntry> = {
     topics: {
       aboutImage: GOLDEN_TEMPLE_IMG,
       foodImage: THEMATIC_PHOTOS.northFeast,
-      dressingImage: THEMATIC_PHOTOS.turbanJewels,
+      dressingImage: MENS_ATTIRE_PUNJAB_IMG,
       festivalImage: GOLDEN_TEMPLE_IMG,
       danceImage: THEMATIC_PHOTOS.danceFolk,
       placesImage: GOLDEN_TEMPLE_IMG,
@@ -241,7 +263,7 @@ export const STATE_VISUALS_MAP: Record<string, StateVisualEntry> = {
     topics: {
       aboutImage: THEMATIC_PHOTOS.fortRamparts,
       foodImage: THEMATIC_PHOTOS.dalBaati,
-      dressingImage: THEMATIC_PHOTOS.turbanJewels,
+      dressingImage: MENS_ATTIRE_RAJASTHAN_IMG,
       festivalImage: THEMATIC_PHOTOS.desertDunes,
       danceImage: THEMATIC_PHOTOS.danceFolk,
       placesImage: THEMATIC_PHOTOS.fortRamparts,
@@ -249,16 +271,16 @@ export const STATE_VISUALS_MAP: Record<string, StateVisualEntry> = {
     }
   },
   GJ: {
-    heroBackdrop: THEMATIC_PHOTOS.fortRamparts,
-    landmarkTitle: 'Rani ki Vav & Great Rann of Kutch',
-    landmarkLocation: 'Patan & Kutch, Gujarat',
+    heroBackdrop: RANI_KI_VAV_IMG,
+    landmarkTitle: 'Rani ki Vav Stepwell & Sun Temple Modhera',
+    landmarkLocation: 'Patan & Mehsana, Gujarat',
     topics: {
-      aboutImage: THEMATIC_PHOTOS.desertDunes,
-      foodImage: THEMATIC_PHOTOS.chaatSnack,
-      dressingImage: THEMATIC_PHOTOS.textileWeave,
+      aboutImage: RANN_OF_KUTCH_IMG,
+      foodImage: GUJARATI_THALI_IMG,
+      dressingImage: MENS_ATTIRE_GUJARAT_IMG,
       festivalImage: THEMATIC_PHOTOS.danceFolk,
       danceImage: THEMATIC_PHOTOS.danceFolk,
-      placesImage: THEMATIC_PHOTOS.fortRamparts,
+      placesImage: RANI_KI_VAV_IMG,
       artImage: THEMATIC_PHOTOS.textileWeave,
     }
   },
@@ -335,16 +357,16 @@ export const STATE_VISUALS_MAP: Record<string, StateVisualEntry> = {
     }
   },
   OD: {
-    heroBackdrop: KONARK_IMG,
+    heroBackdrop: KONARK_WHEEL_IMG,
     landmarkTitle: 'Sun Temple of Konark & Jagannath Puri',
     landmarkLocation: 'Puri District, Odisha',
     topics: {
-      aboutImage: KONARK_IMG,
+      aboutImage: KONARK_JAGAMOHANA_IMG,
       foodImage: THEMATIC_PHOTOS.sweetsIndian,
-      dressingImage: THEMATIC_PHOTOS.sareeSilk,
+      dressingImage: MENS_ATTIRE_EASTERN_IMG,
       festivalImage: JAGANNATH_IMG,
       danceImage: THEMATIC_PHOTOS.danceClassical,
-      placesImage: KONARK_IMG,
+      placesImage: KONARK_WHEEL_IMG,
       artImage: THEMATIC_PHOTOS.craftPottery,
     }
   },
@@ -505,17 +527,17 @@ export const STATE_VISUALS_MAP: Record<string, StateVisualEntry> = {
     }
   },
   JK: {
-    heroBackdrop: THEMATIC_PHOTOS.himalayanValley,
-    landmarkTitle: 'Dal Lake Shikaras & Shalimar Mughal Gardens',
+    heroBackdrop: JK_DAL_LAKE_IMG,
+    landmarkTitle: 'Dal Lake Shikaras & Pir Panjal Ranges',
     landmarkLocation: 'Srinagar, Jammu and Kashmir',
     topics: {
-      aboutImage: THEMATIC_PHOTOS.himalayanValley,
+      aboutImage: JK_DAL_LAKE_IMG,
       foodImage: THEMATIC_PHOTOS.biryaniPot,
-      dressingImage: THEMATIC_PHOTOS.textileWeave,
-      festivalImage: THEMATIC_PHOTOS.himalayanValley,
+      dressingImage: JK_CULTURAL_ETHOS_IMG,
+      festivalImage: JK_DAL_LAKE_IMG,
       danceImage: THEMATIC_PHOTOS.danceFolk,
-      placesImage: THEMATIC_PHOTOS.himalayanValley,
-      artImage: THEMATIC_PHOTOS.metalBidri,
+      placesImage: JK_MARTAND_TEMPLE_IMG,
+      artImage: THEMATIC_PHOTOS.textileWeave,
     }
   },
   LA: {
@@ -638,6 +660,11 @@ export function resolveDishImage(dish: FoodItem, state: StateData, visuals: Stat
   if (dish.image && dish.image.trim().length > 0) return dish.image;
   const name = dish.name.toLowerCase();
 
+  // Gujarat authentic cuisine
+  if (state.id === 'GJ' || name.includes('dhokla') || name.includes('khandvi') || name.includes('undhiyu') || name.includes('thepla') || name.includes('gujarati thali') || name.includes('fafda') || name.includes('shrikhand')) {
+    return GUJARATI_THALI_IMG;
+  }
+
   if (name.includes('pongal')) return PONGAL_IMG;
   if (name.includes('dosa')) return THEMATIC_PHOTOS.dosaCrisp;
   if (name.includes('idli') || name.includes('sambar') || name.includes('vada')) return THEMATIC_PHOTOS.idliSambar;
@@ -647,7 +674,7 @@ export function resolveDishImage(dish: FoodItem, state: StateData, visuals: Stat
   if (name.includes('fish') || name.includes('prawn') || name.includes('crab') || name.includes('macher') || name.includes('curry')) return THEMATIC_PHOTOS.fishCurryCoast;
   if (name.includes('saag') || name.includes('makki') || name.includes('kulcha') || name.includes('chole') || name.includes('bhature') || name.includes('butter chicken') || name.includes('rogan josh')) return THEMATIC_PHOTOS.northFeast;
   if (name.includes('sweet') || name.includes('halwa') || name.includes('rosogolla') || name.includes('sandesh') || name.includes('pootharekulu') || name.includes('jalebi') || name.includes('ladoo') || name.includes('bebinca') || name.includes('ghevar')) return THEMATIC_PHOTOS.sweetsIndian;
-  if (name.includes('chaat') || name.includes('kachori') || name.includes('dhokla') || name.includes('khandvi') || name.includes('samosa') || name.includes('litti') || name.includes('misal') || name.includes('pav')) return THEMATIC_PHOTOS.chaatSnack;
+  if (name.includes('chaat') || name.includes('kachori') || name.includes('samosa') || name.includes('litti') || name.includes('misal') || name.includes('pav')) return THEMATIC_PHOTOS.chaatSnack;
   if (name.includes('tea') || name.includes('kehwa') || name.includes('chai') || name.includes('coffee')) return THEMATIC_PHOTOS.teaGardens;
 
   return visuals.topics.foodImage || THEMATIC_PHOTOS.foodThali;
@@ -657,8 +684,35 @@ export function resolvePlaceImage(place: HeritagePlace, state: StateData, visual
   if (place.image && place.image.trim().length > 0) return place.image;
   const name = place.name.toLowerCase();
 
+  // Gujarat specific monuments (Authentic & distinct!)
+  if (name.includes('rani ki vav') || name.includes('stepwell') || (name.includes('patan') && state.id === 'GJ')) {
+    return RANI_KI_VAV_IMG;
+  }
+  if (name.includes('modhera') || (name.includes('sun temple') && state.id === 'GJ')) {
+    return SUN_TEMPLE_MODHERA_IMG;
+  }
+  if (name.includes('rann') || name.includes('kutch') || name.includes('statue of unity') || name.includes('patel')) {
+    return RANN_OF_KUTCH_IMG;
+  }
+
+  // Jammu & Kashmir specific monuments (Each distinct!)
+  if (state.id === 'JK') {
+    if (name.includes('dal') || name.includes('lake') || name.includes('shikara') || name.includes('houseboat')) {
+      return JK_DAL_LAKE_IMG;
+    }
+    if (name.includes('martand') || name.includes('sun temple') || name.includes('avantipur') || name.includes('temple')) {
+      return JK_MARTAND_TEMPLE_IMG;
+    }
+    if (name.includes('gulmarg') || name.includes('pahalgam') || name.includes('meadow') || name.includes('betaab') || name.includes('valley')) {
+      return JK_TOPOGRAPHY_GULMARG_IMG;
+    }
+    if (name.includes('shalimar') || name.includes('nishat') || name.includes('mughal') || name.includes('garden')) {
+      return JK_DAL_LAKE_IMG;
+    }
+  }
+
   // Odisha specific monuments (Each distinct!)
-  if (name.includes('konark') || name.includes('sun temple')) return KONARK_IMG;
+  if (name.includes('konark') || (name.includes('sun temple') && state.id === 'OD')) return KONARK_WHEEL_IMG;
   if (name.includes('jagannath') || name.includes('puri')) return JAGANNATH_IMG;
   if (name.includes('lingaraj') || name.includes('khandagiri') || name.includes('udayagiri') || name.includes('bhubaneswar')) {
     return 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=80';
@@ -725,9 +779,55 @@ export function resolveDanceImage(danceName: string, state: StateData, visuals: 
 
 export function resolveDressingImage(name: string, state: StateData, visuals: StateVisualEntry): string {
   const n = name.toLowerCase();
-  if (n.includes('silk') || n.includes('saree') || n.includes('kanjeevaram') || n.includes('banarasi') || n.includes('paithani') || n.includes('patola')) return THEMATIC_PHOTOS.sareeSilk;
-  if (n.includes('turban') || n.includes('pagri') || n.includes('men') || n.includes('dhoti') || n.includes('kurta') || n.includes('angrakha')) return THEMATIC_PHOTOS.turbanJewels;
-  if (n.includes('textile') || n.includes('handloom') || n.includes('ikat') || n.includes('phulkari') || n.includes('kalamkari') || n.includes('cotton') || n.includes('chador') || n.includes('shawl') || n.includes('pheran') || n.includes('weave')) return THEMATIC_PHOTOS.textileWeave;
+  const id = state.id.toUpperCase();
+
+  // Check Men's Cultural Attire First
+  if (
+    n.includes('men') || 
+    n.includes('dhoti') || 
+    n.includes('panche') || 
+    n.includes('veshti') || 
+    n.includes('mundu') || 
+    n.includes('kurta') || 
+    n.includes('angrakha') || 
+    n.includes('kediyu') ||
+    n.includes('chorno') ||
+    n.includes('phento') ||
+    n.includes('pagri') || 
+    n.includes('safa') || 
+    n.includes('turban') || 
+    n.includes('gamucha') || 
+    n.includes('gamchha') || 
+    n.includes('chadha') ||
+    n.includes('pheta')
+  ) {
+    if (id === 'GJ' || n.includes('kediyu') || n.includes('chorno')) {
+      return MENS_ATTIRE_GUJARAT_IMG;
+    }
+    if (id === 'KA' || id === 'TN' || id === 'KL' || id === 'AP' || id === 'TG' || id === 'PY') {
+      return MENS_ATTIRE_SOUTH_IMG;
+    }
+    if (id === 'PB' || id === 'HR' || id === 'CH' || id === 'DL') {
+      return MENS_ATTIRE_PUNJAB_IMG;
+    }
+    if (id === 'RJ' || id === 'MP') {
+      return MENS_ATTIRE_RAJASTHAN_IMG;
+    }
+    if (id === 'OD' || id === 'WB' || id === 'BR' || id === 'JH' || id === 'AS' || id === 'TR') {
+      return MENS_ATTIRE_EASTERN_IMG;
+    }
+    return THEMATIC_PHOTOS.turbanJewels;
+  }
+
+  // Regional Textiles & Looms
+  if (n.includes('textile') || n.includes('handloom') || n.includes('ikat') || n.includes('phulkari') || n.includes('kalamkari') || n.includes('cotton') || n.includes('chador') || n.includes('shawl') || n.includes('pheran') || n.includes('weave')) {
+    return THEMATIC_PHOTOS.textileWeave;
+  }
+
+  // Women's Sarees & Attire
+  if (n.includes('silk') || n.includes('saree') || n.includes('kanjeevaram') || n.includes('banarasi') || n.includes('paithani') || n.includes('patola') || n.includes('women')) {
+    return THEMATIC_PHOTOS.sareeSilk;
+  }
 
   return visuals.topics.dressingImage || THEMATIC_PHOTOS.sareeSilk;
 }

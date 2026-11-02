@@ -14,8 +14,19 @@ export const CULTURAL_ASSET_MAP: Record<string, string> = {
   'mysore palace': '/src/assets/images/hero_mysore_palace_1793516993512.jpg',
   'varanasi ghats': '/src/assets/images/hero_varanasi_ghats_1793516993529.jpg',
   varanasi: '/src/assets/images/hero_varanasi_ghats_1793516993529.jpg',
-  'konark sun temple': '/src/assets/images/hero_konark_temple_1793516993610.jpg',
-  konark: '/src/assets/images/hero_konark_temple_1793516993610.jpg',
+  'konark sun temple': '/src/assets/images/konark_wheel_1793626268686.jpg',
+  konark: '/src/assets/images/konark_wheel_1793626268686.jpg',
+  'konark wheel': '/src/assets/images/konark_wheel_1793626268686.jpg',
+  'dal lake': '/src/assets/images/jk_dal_lake_1793626392673.jpg',
+  shikara: '/src/assets/images/jk_dal_lake_1793626392673.jpg',
+  srinagar: '/src/assets/images/jk_dal_lake_1793626392673.jpg',
+  'martand sun temple': '/src/assets/images/jk_martand_temple_1793626406516.jpg',
+  martand: '/src/assets/images/jk_martand_temple_1793626406516.jpg',
+  pheran: '/src/assets/images/jk_cultural_ethos_1793626420860.jpg',
+  kahwa: '/src/assets/images/jk_cultural_ethos_1793626420860.jpg',
+  gulmarg: '/src/assets/images/jk_topography_gulmarg_1793626435178.jpg',
+  'betaab valley': '/src/assets/images/jk_topography_gulmarg_1793626435178.jpg',
+  pahalgam: '/src/assets/images/jk_topography_gulmarg_1793626435178.jpg',
   'jagannath temple': '/src/assets/images/jagannath_temple_puri_1793524052727.jpg',
   jagannath: '/src/assets/images/jagannath_temple_puri_1793524052727.jpg',
   puri: '/src/assets/images/jagannath_temple_puri_1793524052727.jpg',
@@ -26,6 +37,20 @@ export const CULTURAL_ASSET_MAP: Record<string, string> = {
   thanjavur: '/src/assets/images/brihadeeswarar_thanjavur_1793524055252.jpg',
   'red fort': '/src/assets/images/red_fort_delhi_1793524053298.jpg',
   'lal qila': '/src/assets/images/red_fort_delhi_1793524053298.jpg',
+  'rani ki vav': '/src/assets/images/rani_ki_vav_stepwell_gujarat_1793625331241.jpg',
+  stepwell: '/src/assets/images/rani_ki_vav_stepwell_gujarat_1793625331241.jpg',
+  patan: '/src/assets/images/rani_ki_vav_stepwell_gujarat_1793625331241.jpg',
+  modhera: '/src/assets/images/sun_temple_modhera_gujarat_1793625345947.jpg',
+  'sun temple modhera': '/src/assets/images/sun_temple_modhera_gujarat_1793625345947.jpg',
+  'rann of kutch': '/src/assets/images/rann_kutch_white_salt_desert_1793625359385.jpg',
+  kutch: '/src/assets/images/rann_kutch_white_salt_desert_1793625359385.jpg',
+  kediyu: '/src/assets/images/mens_attire_gujarat_kediyu_1793625374129.jpg',
+  chorno: '/src/assets/images/mens_attire_gujarat_kediyu_1793625374129.jpg',
+  dhokla: '/src/assets/images/gujarati_thali_dhokla_khandvi_1793625388834.jpg',
+  khandvi: '/src/assets/images/gujarati_thali_dhokla_khandvi_1793625388834.jpg',
+  'gujarati thali': '/src/assets/images/gujarati_thali_dhokla_khandvi_1793625388834.jpg',
+  thepla: '/src/assets/images/gujarati_thali_dhokla_khandvi_1793625388834.jpg',
+  undhiyu: '/src/assets/images/gujarati_thali_dhokla_khandvi_1793625388834.jpg',
 
   // Curated high-resolution thematic cultural assets
   biryani: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1000&q=80',
@@ -61,6 +86,12 @@ export function getSearchResultImage(item: SearchResult): string | undefined {
   }
 
   // 2. Check for other local high-resolution generated heritage landmarks
+  if (text.includes('modhera') || (text.includes('sun temple') && (text.includes('gujarat') || item.stateId === 'GJ'))) {
+    return CULTURAL_ASSET_MAP['modhera'];
+  }
+  if (text.includes('rani ki vav') || (text.includes('stepwell') && (text.includes('gujarat') || text.includes('patan') || item.stateId === 'GJ'))) {
+    return CULTURAL_ASSET_MAP['rani ki vav'];
+  }
   if (text.includes('taj mahal') || (text.includes('agra') && item.category === 'Heritage Place')) {
     return CULTURAL_ASSET_MAP['taj mahal'];
   }
@@ -73,8 +104,23 @@ export function getSearchResultImage(item: SearchResult): string | undefined {
   if (text.includes('varanasi') || text.includes('ghat') || text.includes('kashi')) {
     return CULTURAL_ASSET_MAP['varanasi'];
   }
+  if (text.includes('martand') || (text.includes('sun temple') && (item.stateId === 'JK' || text.includes('kashmir')))) {
+    return CULTURAL_ASSET_MAP['martand sun temple'];
+  }
+  if (text.includes('dal lake') || text.includes('shikara') || (text.includes('srinagar') && item.stateId === 'JK')) {
+    return CULTURAL_ASSET_MAP['dal lake'];
+  }
+  if (text.includes('pheran') || text.includes('kahwa')) {
+    return CULTURAL_ASSET_MAP['pheran'];
+  }
+  if (text.includes('gulmarg') || text.includes('pahalgam') || text.includes('betaab')) {
+    return CULTURAL_ASSET_MAP['gulmarg'];
+  }
   if (text.includes('konark') || text.includes('sun temple')) {
     return CULTURAL_ASSET_MAP['konark'];
+  }
+  if (text.includes('jagannath') || text.includes('puri')) {
+    return CULTURAL_ASSET_MAP['jagannath'];
   }
 
   // 3. Keyword check against cultural asset registry
@@ -211,17 +257,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     }}
                     className="w-full text-left p-3.5 rounded-xl bg-white hover:bg-amber-50/70 border border-stone-200 hover:border-amber-300 transition-all flex items-center justify-between gap-3 group cursor-pointer shadow-2xs"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       {(() => {
                         const itemImage = getSearchResultImage(item);
+                        const multiImages = (item.images && item.images.length > 1) 
+                          ? item.images 
+                          : (itemImage ? [itemImage] : []);
                         const imageKey = `${item.title}-${item.stateId}`;
                         const isFailed = failedImageKeys.has(imageKey);
 
-                        if (itemImage && !isFailed) {
+                        if (multiImages.length > 0 && !isFailed) {
                           return (
-                            <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-stone-200 bg-stone-100 shadow-2xs relative">
+                            <div className="relative w-14 h-12 rounded-lg overflow-hidden shrink-0 border border-stone-200 bg-stone-900 shadow-2xs group-hover:border-amber-400 transition-colors">
                               <img
-                                src={itemImage}
+                                src={itemImage || multiImages[0]}
                                 alt={item.title}
                                 referrerPolicy="no-referrer"
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -229,6 +278,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                                   setFailedImageKeys((prev) => new Set(prev).add(imageKey));
                                 }}
                               />
+                              {multiImages.length > 1 && (
+                                <span className="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded bg-black/80 text-[8px] font-mono text-amber-300 font-bold">
+                                  {multiImages.length}📷
+                                </span>
+                              )}
                             </div>
                           );
                         }
@@ -239,7 +293,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           </div>
                         );
                       })()}
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-serif font-bold text-sm sm:text-base text-stone-900 group-hover:text-amber-900 transition-colors truncate">
                             {item.title}
@@ -247,12 +301,28 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 shrink-0">
                             {item.category}
                           </span>
+                          {item.images && item.images.length > 1 && (
+                            <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/70 px-1.5 py-0.2 rounded hidden sm:inline-block">
+                              {item.images.length} Cinematic Views
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-stone-500 mt-0.5 line-clamp-1">
                           {item.subtitle}
                         </p>
                       </div>
                     </div>
+
+                    {/* Multi-Photo Thumbnail Preview for searched place or state */}
+                    {item.images && item.images.length > 1 && (
+                      <div className="hidden md:flex items-center gap-1 shrink-0">
+                        {item.images.slice(1, 4).map((imgUrl, i) => (
+                          <div key={i} className="w-8 h-8 rounded-md overflow-hidden border border-stone-200/80 bg-stone-100 shadow-2xs">
+                            <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
                     <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-amber-800 transition-colors shrink-0" />
                   </button>

@@ -31,6 +31,29 @@ export function getStatesByRegion(region: IndianRegion): StateData[] {
   return ALL_STATES_AND_UTS.filter(s => s.region === region);
 }
 
+import { getPlaceMultiGallery } from './placeGalleries';
+
+export const STATE_ALIASES: Record<string, string[]> = {
+  OD: ['odisha', 'orissa', 'odise', 'odisa', 'odishi', 'kalinga', 'puri', 'bhubaneswar', 'konark'],
+  TN: ['tamil nadu', 'tamilnadu', 'tamil', 'chennai', 'madras'],
+  KA: ['karnataka', 'karnatak', 'mysore', 'bengaluru', 'bangalore', 'hampi'],
+  KL: ['kerala', 'keralam', 'gods own country', 'cochin', 'kochi'],
+  UP: ['uttar pradesh', 'up', 'varanasi', 'kashi', 'banaras', 'agra', 'lucknow'],
+  RJ: ['rajasthan', 'rajputana', 'jaipur', 'jodhpur', 'udaipur', 'jaisalmer'],
+  GJ: ['gujarat', 'gujrat', 'ahmedabad', 'rann', 'kutch'],
+  WB: ['west bengal', 'bengal', 'kolkata', 'calcutta', 'bangla'],
+  PB: ['punjab', 'panjab', 'amritsar'],
+  MH: ['maharashtra', 'mumbai', 'bombay', 'pune', 'maratha'],
+  DL: ['delhi', 'new delhi', 'dilli', 'old delhi'],
+  AP: ['andhra pradesh', 'andhra', 'tirupati', 'amaravati'],
+  TG: ['telangana', 'hyderabad'],
+  BR: ['bihar', 'patna', 'nalanda', 'bodh gaya'],
+  AS: ['assam', 'asom', 'guwahati'],
+  MP: ['madhya pradesh', 'mp', 'khajuraho', 'bhopal'],
+  JK: ['jammu and kashmir', 'jammu', 'kashmir', 'srinagar'],
+  LA: ['ladakh', 'leh']
+};
+
 export interface SearchResult {
   category: 'State / UT' | 'Heritage Place' | 'Cuisine' | 'Festival' | 'Dance & Music' | 'Textile & Art';
   title: string;
@@ -39,6 +62,7 @@ export interface SearchResult {
   stateName: string;
   tabTarget?: 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art';
   image?: string;
+  images?: string[];
 }
 
 export function searchCulturalEntities(query: string): SearchResult[] {
@@ -49,14 +73,17 @@ export function searchCulturalEntities(query: string): SearchResult[] {
 
   for (const state of ALL_STATES_AND_UTS) {
     const visuals = getStateVisuals(state.id, state.name, state.region);
+    const aliases = STATE_ALIASES[state.id] || [];
 
-    // Check State Name or Capital or Tagline
-    if (
+    // Check State Name or Capital or Tagline or Aliases (e.g. 'odise' -> Odisha)
+    const matchesState = 
       state.name.toLowerCase().includes(q) ||
       state.capital.toLowerCase().includes(q) ||
       state.tagline.toLowerCase().includes(q) ||
-      state.about.officialLanguage.toLowerCase().includes(q)
-    ) {
+      state.about.officialLanguage.toLowerCase().includes(q) ||
+      aliases.some(alias => alias.includes(q) || q.includes(alias));
+
+    if (matchesState) {
       results.push({
         category: 'State / UT',
         title: state.name,
@@ -64,7 +91,13 @@ export function searchCulturalEntities(query: string): SearchResult[] {
         stateId: state.id,
         stateName: state.name,
         tabTarget: 'about',
-        image: visuals.heroBackdrop
+        image: visuals.heroBackdrop,
+        images: [
+          visuals.heroBackdrop,
+          visuals.topics.aboutImage || visuals.heroBackdrop,
+          visuals.topics.placesImage || visuals.heroBackdrop,
+          visuals.topics.dressingImage || visuals.heroBackdrop
+        ]
       });
     }
 
@@ -76,6 +109,7 @@ export function searchCulturalEntities(query: string): SearchResult[] {
         place.historicalDescription.toLowerCase().includes(q) ||
         place.architecturalStyle.toLowerCase().includes(q)
       ) {
+        const placePhotos = getPlaceMultiGallery(place, state);
         results.push({
           category: 'Heritage Place',
           title: place.name,
@@ -83,7 +117,8 @@ export function searchCulturalEntities(query: string): SearchResult[] {
           stateId: state.id,
           stateName: state.name,
           tabTarget: 'places',
-          image: resolvePlaceImage(place, state, visuals)
+          image: placePhotos[0]?.url || resolvePlaceImage(place, state, visuals),
+          images: placePhotos.map(p => p.url)
         });
       }
     }

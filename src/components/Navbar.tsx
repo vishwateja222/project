@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
-import { Search, Bookmark, Menu, X, Compass, MapPin } from 'lucide-react';
+import { Search, Bookmark, Menu, X, Compass, MapPin, BookOpen, HelpCircle } from 'lucide-react';
 
 interface NavbarProps {
   onOpenSearch: () => void;
   onOpenFavorites: () => void;
+  onOpenHelp: () => void;
   favoritesCount: number;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
   onOpenFavorites,
+  onOpenHelp,
   favoritesCount,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

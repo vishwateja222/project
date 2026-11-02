@@ -5,7 +5,20 @@ import {
   MYSORE_IMG, 
   VARANASI_IMG, 
   KONARK_IMG, 
-  THEMATIC_PHOTOS 
+  KONARK_WHEEL_IMG,
+  KONARK_JAGAMOHANA_IMG,
+  KONARK_NATAMANDIRA_IMG,
+  KONARK_HORSES_IMG,
+  JK_DAL_LAKE_IMG,
+  JK_MARTAND_TEMPLE_IMG,
+  JK_CULTURAL_ETHOS_IMG,
+  JK_TOPOGRAPHY_GULMARG_IMG,
+  THEMATIC_PHOTOS,
+  RANI_KI_VAV_IMG,
+  SUN_TEMPLE_MODHERA_IMG,
+  RANN_OF_KUTCH_IMG,
+  MENS_ATTIRE_GUJARAT_IMG,
+  GUJARATI_THALI_IMG
 } from './stateVisuals';
 
 // Local generated high-resolution assets
@@ -34,24 +47,24 @@ const SPECIFIC_PLACE_GALLERIES: Record<string, PlaceGalleryPhoto[]> = {
   // === ODISHA ===
   'konark sun temple': [
     {
-      url: KONARK_IMG,
-      caption: 'The 13th-century 24-spoke monolithic Chariot Wheel of Surya with intricate sundial carvings',
+      url: KONARK_WHEEL_IMG,
+      caption: 'The iconic 13th-century 24-spoke monolithic Chariot Wheel of Surya with intricate sundial carvings in Khondalite stone',
       tag: 'Iconic Sun Chariot Wheel'
     },
     {
-      url: 'https://images.unsplash.com/photo-1600100397608-f010e421a1ec?auto=format&fit=crop&w=1200&q=80',
-      caption: 'Jagamohana assembly hall facade rising dramatically in weathered Khondalite stone',
+      url: KONARK_JAGAMOHANA_IMG,
+      caption: 'Jagamohana assembly hall facade rising dramatically in weathered stone with stepped pyramidal Pidha roof',
       tag: 'Sanctuary Assembly Hall'
     },
     {
-      url: 'https://images.unsplash.com/photo-1598971861713-54ad16a7e72e?auto=format&fit=crop&w=1200&q=80',
-      caption: 'Natamandira dance pavilion displaying celestial musicians, apsaras, and guardian lions',
-      tag: 'Sculptural Bas-Reliefs'
+      url: KONARK_NATAMANDIRA_IMG,
+      caption: 'Natamandira dance pavilion displaying carved stone pillars with classical Odissi dancers and celestial musicians',
+      tag: 'Natamandira Dance Pavilion'
     },
     {
-      url: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80',
-      caption: 'Seven galloping stone horses of the Sun God facing the Bay of Bengal sunrise',
-      tag: 'Solar Chariot Steeds'
+      url: KONARK_HORSES_IMG,
+      caption: 'Colossal 13th-century stone warrior horse sculpture standing proudly in the Sun Temple courtyard',
+      tag: 'Solar Chariot War Steed'
     }
   ],
 
@@ -477,6 +490,123 @@ const SPECIFIC_PLACE_GALLERIES: Record<string, PlaceGalleryPhoto[]> = {
       caption: 'Nehru Trophy Snake Boat Race (Vallam Kali) with 100 rowers paddling in rhythmic synchrony to Vanchipattu songs',
       tag: 'Vallam Kali Snake Boat Race'
     }
+  ],
+
+  // === GUJARAT ===
+  'rani ki vav (the queen’s stepwell)': [
+    {
+      url: RANI_KI_VAV_IMG,
+      caption: '11th-century subterranean stepwell descending seven tiers with over 500 principal carved sandstone sculptures',
+      tag: 'Subterranean Tiered Galleries'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1600100397608-f010e421a1ec?auto=format&fit=crop&w=1200&q=80',
+      caption: 'Exquisite carved friezes of Dasavatara (ten avatars of Lord Vishnu) and celestial apsaras along pillared corridors',
+      tag: 'Vishnu Dasavatara Carvings'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=80',
+      caption: 'Masterful Maru-Gurjara stepped pavilion framing natural filtered light deep into the subterranean sanctum',
+      tag: 'Stepped Pavilion Architecture'
+    },
+    {
+      url: SUN_TEMPLE_MODHERA_IMG,
+      caption: 'Solanki royal architectural patronage celebrating sacred water geometry and subterranean engineering',
+      tag: 'Solanki Royal Masonry'
+    }
+  ],
+
+  'sun temple, modhera': [
+    {
+      url: SUN_TEMPLE_MODHERA_IMG,
+      caption: 'The 11th-century Solanki sun temple with ornate torana arch and the monumental stepped Surya Kund reservoir',
+      tag: 'Surya Kund Stepped Reservoir'
+    },
+    {
+      url: RANI_KI_VAV_IMG,
+      caption: 'Intricately carved 52-pillared Sabha Mandapa depicting 52 weeks of the solar year with equinox sun alignment',
+      tag: 'Sabha Mandapa Solar Pillars'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=80',
+      caption: 'Guda Mandapa sanctum oriented so equinox dawn solar rays illuminated the golden sun god deity',
+      tag: 'Sanctum Solar Axis'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1200&q=80',
+      caption: 'Annual Uttarardh Mahotsav dance festival illuminating the ancient stepped stone plinth under twilight',
+      tag: 'Uttarardh Dance Illumination'
+    }
+  ],
+
+  'statue of unity': [
+    {
+      url: RANN_OF_KUTCH_IMG,
+      caption: 'Expansive horizons of Gujarat framing the engineering colossus dedicated to Sardar Vallabhbhai Patel',
+      tag: 'Vibrant Gujarat Horizons'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=1200&q=80',
+      caption: '182-meter bronze-clad statue overlooking Sadhu Bet island and the mighty Narmada river waters',
+      tag: '182m Colossal Bronze Monument'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1200&q=80',
+      caption: 'High-speed observation elevator gallery at 153 meters offering panoramic vistas of the Satpura and Vindhya ranges',
+      tag: 'High Altitude Observation Deck'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1200&q=80',
+      caption: 'Evening high-tech laser light and sound projection mapping portraying the unification of 562 princely states',
+      tag: 'Laser Projection Spectacle'
+    }
+  ],
+
+  // === JAMMU & KASHMIR ===
+  'dal lake & mughal gardens': [
+    {
+      url: JK_DAL_LAKE_IMG,
+      caption: 'Ornate carved wooden Shikara boats gliding on crystal waters of Dal Lake with Pir Panjal reflections',
+      tag: 'Dal Lake Shikara Fleet'
+    },
+    {
+      url: JK_TOPOGRAPHY_GULMARG_IMG,
+      caption: 'Zabarwan mountain slopes draped with Chinar and deodar pine groves framing Srinagar basin',
+      tag: 'Zabarwan & Himalayan Peaks'
+    },
+    {
+      url: JK_CULTURAL_ETHOS_IMG,
+      caption: 'Centuries-old cedar wood houseboats and floating craft traditions preserving Kashmiri heritage',
+      tag: 'Traditional Houseboat Living'
+    },
+    {
+      url: JK_MARTAND_TEMPLE_IMG,
+      caption: 'Terraced water pavilions, fountains, and royal avenues of Shalimar and Nishat Mughal Gardens',
+      tag: 'Mughal Terraced Waterways'
+    }
+  ],
+
+  'martand sun temple ruins': [
+    {
+      url: JK_MARTAND_TEMPLE_IMG,
+      caption: '8th-century colonnaded peristyle courtyard and trefoil sanctum arches built by King Lalitaditya',
+      tag: 'Martand Sun Temple Colonnade'
+    },
+    {
+      url: JK_TOPOGRAPHY_GULMARG_IMG,
+      caption: 'Glacial peaks of the Pir Panjal range towering over ancient archaeological ruins in Anantnag',
+      tag: 'Glacial Mountain Horizon'
+    },
+    {
+      url: JK_DAL_LAKE_IMG,
+      caption: 'Panoramic plateau vantage overlooking the lush terraced orchards of the Kashmir valley basin',
+      tag: 'Kashmir Valley Plateau'
+    },
+    {
+      url: JK_CULTURAL_ETHOS_IMG,
+      caption: 'Ancient classical stone masonry of the Karkota dynasty celebrating Surya the Sun God',
+      tag: 'Karkota Royal Stonecraft'
+    }
   ]
 };
 
@@ -622,6 +752,18 @@ export function getPlaceMultiGallery(place: HeritagePlace, state: StateData): Pl
   }
 
   // 2. Specific landmark keywords
+  if (normName.includes('modhera') || (normName.includes('sun temple') && (state.id === 'GJ' || normName.includes('gujarat')))) {
+    return SPECIFIC_PLACE_GALLERIES['sun temple, modhera'];
+  }
+  if (normName.includes('rani ki vav') || (normName.includes('stepwell') && (state.id === 'GJ' || normName.includes('patan')))) {
+    return SPECIFIC_PLACE_GALLERIES['rani ki vav (the queen’s stepwell)'];
+  }
+  if (normName.includes('martand') || (normName.includes('sun temple') && state.id === 'JK')) {
+    return SPECIFIC_PLACE_GALLERIES['martand sun temple ruins'];
+  }
+  if (normName.includes('dal lake') || normName.includes('mughal garden') || normName.includes('shalimar') || normName.includes('nishat')) {
+    return SPECIFIC_PLACE_GALLERIES['dal lake & mughal gardens'];
+  }
   if (normName.includes('konark') || normName.includes('sun temple')) {
     return SPECIFIC_PLACE_GALLERIES['konark sun temple'];
   }

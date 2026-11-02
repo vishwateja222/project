@@ -1,8 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { StateData, IndianRegion } from '../types/culture';
 import { INDIA_MAP_PATHS, INDIA_MAP_VIEWBOX } from '../data/mapPaths';
-import { ALL_STATES_AND_UTS, getStateById } from '../data/indiaData';
-import { Search, ZoomIn, ZoomOut, RotateCcw, MapPin, Sparkles, Compass } from 'lucide-react';
+import { ALL_STATES_AND_UTS, getStateById, STATE_ALIASES } from '../data/indiaData';
+import { Search, ZoomIn, ZoomOut, RotateCcw, MapPin, Sparkles, Compass, Eye } from 'lucide-react';
+import { CinematicGallery } from './CinematicGallery';
+import { getStateCategoryGallery } from '../data/categoryGalleries';
 
 interface IndiaMapProps {
   onSelectState: (state: StateData) => void;
@@ -31,17 +33,31 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectState, selectedState
     return getStateById(hoveredStateId);
   }, [hoveredStateId]);
 
-  // Filtered list of states for the side quick selector
+  // Filtered list of states for the side quick selector (with alias matching like 'odise' or 'orissa')
   const filteredStates = useMemo(() => {
+    const q = searchFilter.trim().toLowerCase();
     return ALL_STATES_AND_UTS.filter((state) => {
       const matchesRegion = selectedRegion === 'All' ? true : state.region === selectedRegion;
+      const aliases = STATE_ALIASES[state.id] || [];
       const matchesQuery =
-        searchFilter.trim() === '' ||
-        state.name.toLowerCase().includes(searchFilter.toLowerCase()) ||
-        state.capital.toLowerCase().includes(searchFilter.toLowerCase());
+        !q ||
+        state.name.toLowerCase().includes(q) ||
+        state.capital.toLowerCase().includes(q) ||
+        aliases.some((alias) => alias.includes(q) || q.includes(alias));
       return matchesRegion && matchesQuery;
     });
   }, [selectedRegion, searchFilter]);
+
+  // Active state to highlight in the side explorer deck
+  const activeSpotlightState = useMemo(() => {
+    if (hoveredStateData) return hoveredStateData;
+    if (selectedStateId) {
+      const st = getStateById(selectedStateId);
+      if (st) return st;
+    }
+    if (filteredStates.length > 0) return filteredStates[0];
+    return ALL_STATES_AND_UTS.find((s) => s.id === 'GJ') || ALL_STATES_AND_UTS[0];
+  }, [hoveredStateData, selectedStateId, filteredStates]);
 
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 2.2));
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.8));
@@ -212,7 +228,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectState, selectedState
               })}
             </svg>
 
-            {/* Hover Tooltip Float Overlay */}
+            {/* Hover Tooltip Float Overlay with 3+ Photo Preview */}
             {hoveredStateData && (
               <div className="absolute top-4 left-4 bg-stone-900/95 text-white p-3.5 rounded-xl shadow-xl border border-amber-500/40 backdrop-blur-md pointer-events-none max-w-xs animate-in fade-in zoom-in-95 duration-150 z-20">
                 <div className="flex items-center justify-between gap-2 mb-1">
@@ -226,12 +242,22 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectState, selectedState
                 <div className="text-xs text-stone-300 mb-2">
                   <span className="text-stone-400">Capital:</span> {hoveredStateData.capital} · <span className="text-stone-400">Region:</span> {hoveredStateData.region}
                 </div>
-                <p className="text-[11px] text-stone-300 italic line-clamp-2 mb-2 font-serif">
+
+                {/* Mini 3-Photo Preview Grid */}
+                <div className="grid grid-cols-3 gap-1 mb-2">
+                  {getStateCategoryGallery(hoveredStateData, 'about').slice(0, 3).map((item, pIdx) => (
+                    <div key={pIdx} className="h-12 rounded-md overflow-hidden border border-white/10 bg-black/40">
+                      <img src={item.url} alt="" className="w-full h-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+
+                <p className="text-[11px] text-stone-300 italic line-clamp-1 mb-2 font-serif">
                   "{hoveredStateData.tagline}"
                 </p>
                 <div className="text-[10px] text-amber-400 font-semibold flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
-                  <span>Click to explore full culture & history</span>
+                  <span>Click to explore 4+ cinematic views</span>
                 </div>
               </div>
             )}
@@ -263,16 +289,41 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectState, selectedState
               Explore authentic food, dance, clothing, and temples
             </p>
 
-            <div className="relative">
+            <div className="relative mb-3">
               <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search by state or capital name..."
+                placeholder="Search by state or capital name (e.g. Gujarat, Odisha, odise)..."
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600 text-stone-800 placeholder-stone-400"
               />
             </div>
+
+            {/* Interactive Spotlight Cinematic Preview Deck */}
+            {activeSpotlightState && (
+              <div className="mb-3 bg-stone-900 rounded-xl overflow-hidden shadow-xs border border-stone-200">
+                <CinematicGallery
+                  title={`${activeSpotlightState.name} Cinematic Preview`}
+                  subtitle={`Capital: ${activeSpotlightState.capital} · ${activeSpotlightState.region} India`}
+                  photos={getStateCategoryGallery(activeSpotlightState, 'about')}
+                  aspectRatio="video"
+                  badge="Spotlight (4 Photos)"
+                  onPhotoClick={() => onSelectState(activeSpotlightState)}
+                />
+                <div className="px-3 py-2 bg-stone-950 flex items-center justify-between text-xs border-t border-stone-800">
+                  <span className="text-stone-300 italic truncate max-w-[200px] sm:max-w-xs font-serif text-[11px]">
+                    "{activeSpotlightState.tagline}"
+                  </span>
+                  <button
+                    onClick={() => onSelectState(activeSpotlightState)}
+                    className="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white font-medium rounded text-[11px] transition-colors cursor-pointer shrink-0"
+                  >
+                    Open Cultural Dossier →
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Scrollable State List */}

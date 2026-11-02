@@ -81,10 +81,55 @@ export const HERO_SLIDES = [
     image: '/src/assets/images/hero_varanasi_ghats_1793516993529.jpg',
     stateId: 'UP',
     description: 'Evening prayers on Dashashwamedh Ghat where holy fire lamps, fragrant incense, and sacred bells reverberate along the holy Ganga.'
+  },
+  {
+    id: 'rani-ki-vav',
+    title: 'Rani ki Vav (Queen’s Stepwell)',
+    subtitle: 'Seven Subterranean Tiers of Solanki Inverted Temple Art',
+    location: 'Patan, Gujarat',
+    image: '/src/assets/images/rani_ki_vav_stepwell_gujarat_1793625331241.jpg',
+    stateId: 'GJ',
+    description: '11th-century UNESCO World Heritage subterranean stepwell sculpted with over 500 principal statues of Vishnu avatars descending into cool water pavilions.'
+  },
+  {
+    id: 'sun-temple-modhera',
+    title: 'Sun Temple & Surya Kund',
+    subtitle: 'Solanki Master Masonry Aligned with Celestial Equinox Rays',
+    location: 'Modhera, Gujarat',
+    image: '/src/assets/images/sun_temple_modhera_gujarat_1793625345947.jpg',
+    stateId: 'GJ',
+    description: 'Ancient 11th-century sun sanctuary with carved assembly halls and a monumental stepped water tank with geometric staircases.'
   }
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    id: 'gal-rani-ki-vav',
+    title: 'Rani ki Vav Subterranean Galleries',
+    category: 'Monuments',
+    stateName: 'Gujarat',
+    stateId: 'GJ',
+    description: 'Seven-tiered 11th-century UNESCO inverted stepwell adorned with ornate sandstone carvings of Vishnu in Patan.',
+    image: '/src/assets/images/rani_ki_vav_stepwell_gujarat_1793625331241.jpg'
+  },
+  {
+    id: 'gal-modhera',
+    title: 'Modhera Sun Temple & Stepped Surya Kund',
+    category: 'Monuments',
+    stateName: 'Gujarat',
+    stateId: 'GJ',
+    description: 'Solanki stone marvel featuring carved Torana arches and geometric staircases mirroring the sanctuary.',
+    image: '/src/assets/images/sun_temple_modhera_gujarat_1793625345947.jpg'
+  },
+  {
+    id: 'gal-rann-kutch',
+    title: 'Great Rann of Kutch White Salt Horizon',
+    category: 'Monuments',
+    stateName: 'Gujarat',
+    stateId: 'GJ',
+    description: 'Boundless shimmering white salt desert under twilight with traditional Kutchi camel caravans.',
+    image: '/src/assets/images/rann_kutch_white_salt_desert_1793625359385.jpg'
+  },
   {
     id: 'gal-taj',
     title: 'Taj Mahal at Sunrise',
