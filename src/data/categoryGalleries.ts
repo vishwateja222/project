@@ -1,5 +1,6 @@
 import { StateData } from '../types/culture';
 import { CinematicPhotoItem } from '../components/CinematicGallery';
+import { getStateFourCategories } from './stateImageDatabase';
 import { 
   getStateVisuals, 
   THEMATIC_PHOTOS,
@@ -215,109 +216,17 @@ export function getStateCategoryGallery(
     }
 
     case 'about': {
-      // 1. Iconic State Landmark (Landmark Horizon)
-      let landmarkUrl = visuals.heroBackdrop;
-      let landmarkTitle = visuals.landmarkTitle;
-      let landmarkSubtitle = visuals.landmarkLocation;
-      if (state.id === 'JK') {
-        landmarkUrl = JK_DAL_LAKE_IMG;
-        landmarkTitle = 'Dal Lake Shikaras & Houseboats';
-        landmarkSubtitle = 'Srinagar, Jammu and Kashmir';
-      } else if (state.id === 'OD') {
-        landmarkUrl = KONARK_WHEEL_IMG;
-        landmarkTitle = 'Konark Sun Temple Surya Chakra';
-        landmarkSubtitle = '13th-Century Monolithic Chariot Wheel, Odisha';
-      }
-
-      photos.push({
-        url: landmarkUrl,
-        title: landmarkTitle,
-        subtitle: landmarkSubtitle,
-        tag: 'Landmark Horizon',
-        description: state.about.introduction,
-        category: 'Landmark Horizon'
-      });
-
-      // 2. Historic Dynastic Heritage (Historic Heritage)
-      let heritageUrl = visuals.topics.placesImage || visuals.topics.aboutImage || visuals.heroBackdrop;
-      let heritageTitle = `Historical Dynasties of ${state.name}`;
-      let heritageSubtitle = 'Centuries of sovereign architecture & sacred shrines';
-      if (state.id === 'JK') {
-        heritageUrl = JK_MARTAND_TEMPLE_IMG;
-        heritageTitle = 'Martand Sun Temple & Royal Dynastic Heritage';
-        heritageSubtitle = '8th-Century Karkota dynasty stone peristyle colonnades';
-      } else if (state.id === 'OD') {
-        heritageUrl = KONARK_JAGAMOHANA_IMG;
-        heritageTitle = 'Konark Jagamohana & Ancient Kalinga Shrines';
-        heritageSubtitle = 'Pidha Deula stone sanctuary rising over the Bay of Bengal';
-      }
-
-      photos.push({
-        url: heritageUrl,
-        title: heritageTitle,
-        subtitle: heritageSubtitle,
-        tag: 'Historic Heritage',
-        description: state.about.historicalBackground,
-        category: 'Historic Architecture'
-      });
-
-      // 3. Cultural Identity & Ethos (Cultural Identity)
-      let cultureUrl = visuals.topics.dressingImage || THEMATIC_PHOTOS.sareeSilk;
-      let cultureTitle = `Living Cultural Identity`;
-      let cultureSubtitle = state.about.importantTraditions.slice(0, 2).join(' · ');
-      if (state.id === 'JK') {
-        cultureUrl = JK_CULTURAL_ETHOS_IMG;
-        cultureTitle = 'Kashmiri Cultural Identity & Living Ethos';
-        cultureSubtitle = 'Embroidered Pheran, copper Samovar, & saffron Kahwa traditions';
-      } else if (state.id === 'OD') {
-        cultureUrl = MENS_ATTIRE_EASTERN_IMG;
-        cultureTitle = 'Jagannath Ethos & Sambalpuri Weaves';
-        cultureSubtitle = 'Spiritual fraternity, Gita Govinda hymns, and handloom crafts';
-      }
-
-      photos.push({
-        url: cultureUrl,
-        title: cultureTitle,
-        subtitle: cultureSubtitle,
-        tag: 'Cultural Identity',
-        description: state.about.culturalIdentity,
-        category: 'Cultural Identity'
-      });
-
-      // 4. Regional Landscape (Natural Topography)
-      let landscapeUrl = visuals.topics.placesImage || visuals.heroBackdrop;
-      let landscapeTitle = `Geographic Wonder of ${state.name}`;
-      let landscapeSubtitle = `${state.region} Region of India`;
-
-      if (state.id === 'JK') {
-        landscapeUrl = JK_TOPOGRAPHY_GULMARG_IMG;
-        landscapeTitle = 'Alpine Topography of Gulmarg & Betaab Valley';
-        landscapeSubtitle = 'Himalayan pine forests and glacial mountain peaks';
-      } else if (state.id === 'GJ') {
-        landscapeUrl = RANN_OF_KUTCH_IMG;
-        landscapeTitle = 'Great Rann of Kutch & Desert Topography';
-        landscapeSubtitle = 'Endless white salt desert & Thar margins';
-      } else if (state.id === 'OD') {
-        landscapeUrl = KONARK_HORSES_IMG;
-        landscapeTitle = 'Solar Chariot Sculptures & Littoral Coast';
-        landscapeSubtitle = 'Puri District & Bay of Bengal Maritime Coast';
-      } else if (state.region === 'Northern') {
-        landscapeUrl = THEMATIC_PHOTOS.himalayanValley;
-      } else if (state.region === 'Southern') {
-        landscapeUrl = THEMATIC_PHOTOS.backwatersKerala;
-      } else if (state.region === 'Western') {
-        landscapeUrl = THEMATIC_PHOTOS.desertDunes;
-      } else if (state.region === 'North-Eastern') {
-        landscapeUrl = THEMATIC_PHOTOS.teaGardens;
-      }
-
-      photos.push({
-        url: landscapeUrl,
-        title: landscapeTitle,
-        subtitle: landscapeSubtitle,
-        tag: 'Natural Topography',
-        description: `Diverse terrain spanning ancient trade corridors, verdant river basins, and sacred landmarks.`,
-        category: 'Geography'
+      // 4 Canonical State-Specific Verified Categories (Zero cross-state pollution)
+      const fourItems = getStateFourCategories(state.id);
+      fourItems.forEach((item) => {
+        photos.push({
+          url: item.url,
+          title: item.title,
+          subtitle: item.subtitle,
+          tag: item.category,
+          description: `${item.description} • Source: ${item.source} (${item.isAiGenerated ? 'AI Visual Reconstruction' : 'Archival Photo'})`,
+          category: item.category
+        });
       });
       break;
     }

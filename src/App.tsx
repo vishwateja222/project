@@ -12,14 +12,20 @@ import { CulturalQuiz } from './components/CulturalQuiz';
 import { ImageGallery } from './components/ImageGallery';
 import { SearchModal } from './components/SearchModal';
 import { FavoritesDrawer } from './components/FavoritesDrawer';
+import { HelpModal } from './components/HelpModal';
+import { DestinationModal } from './components/DestinationModal';
 import { Footer } from './components/Footer';
+import { DestinationItem } from './data/destinationsDatabase';
 
 export default function App() {
   const [selectedState, setSelectedState] = useState<StateData | null>(null);
+  const [selectedDestination, setSelectedDestination] = useState<DestinationItem | null>(null);
+  const [highlightedDestinationId, setHighlightedDestinationId] = useState<string | null>(null);
   const [initialModalTab, setInitialModalTab] = useState<'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art'>('about');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [isComparisonOpen, setIsComparisonOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [comparisonStateA, setComparisonStateA] = useState<StateData | null>(null);
 
   // Favorites stored in localStorage
@@ -83,6 +89,7 @@ export default function App() {
       <Navbar
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenFavorites={() => setIsFavoritesOpen(true)}
+        onOpenHelp={() => setIsHelpOpen(true)}
         favoritesCount={savedStateIds.length}
       />
 
@@ -100,6 +107,8 @@ export default function App() {
       <IndiaMap
         onSelectState={(state) => handleOpenStateModal(state, 'about')}
         selectedStateId={selectedState?.id}
+        onSelectDestination={(dest) => setSelectedDestination(dest)}
+        highlightedDestinationId={highlightedDestinationId}
       />
 
       {/* 4. Pan-India Festival Calendar */}
@@ -136,6 +145,20 @@ export default function App() {
         initialTab={initialModalTab}
       />
 
+      {/* Dedicated Destination Dossier Modal (8+ Photos, Directions, Architecture & History) */}
+      <DestinationModal
+        destination={selectedDestination}
+        isOpen={!!selectedDestination}
+        onClose={() => setSelectedDestination(null)}
+        onSelectState={(stateId) => {
+          const st = getStateById(stateId);
+          if (st) {
+            setSelectedDestination(null);
+            handleOpenStateModal(st, 'places');
+          }
+        }}
+      />
+
       {/* State Comparison Tool */}
       <StateComparison
         initialStateA={comparisonStateA}
@@ -152,6 +175,11 @@ export default function App() {
           const tab = (tabTarget as any) || 'about';
           handleOpenStateModal(state, tab);
         }}
+        onSelectDestination={(dest) => setSelectedDestination(dest)}
+        onShowDestinationOnMap={(dest) => {
+          setHighlightedDestinationId(dest.id);
+          handleScrollToMap();
+        }}
       />
 
       {/* Saved Destinations / Bucket List Drawer */}
@@ -162,6 +190,15 @@ export default function App() {
         onRemoveBookmark={handleRemoveBookmark}
         onSelectState={(state) => handleOpenStateModal(state, 'about')}
         onClearAll={handleClearAllBookmarks}
+      />
+
+      {/* BHĀRATA DARSHAN Interactive Help & Cultural Guide */}
+      <HelpModal
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+        onOpenSearch={() => setIsSearchOpen(true)}
+        onSelectState={handleOpenStateModal}
+        onSelectDestination={(dest) => setSelectedDestination(dest)}
       />
     </div>
   );

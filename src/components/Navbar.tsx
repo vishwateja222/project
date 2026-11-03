@@ -74,6 +74,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             </kbd>
           </button>
 
+          {/* Help & Cultural Guide */}
+          <button
+            onClick={onOpenHelp}
+            className="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-900 bg-amber-100/80 hover:bg-amber-200/90 rounded-lg border border-amber-300/80 transition-all shadow-2xs hover:shadow-xs cursor-pointer group"
+            title="BHĀRATA DARSHAN Project Guide & Help"
+            aria-label="Open Project Guide & Help"
+          >
+            <BookOpen className="w-4 h-4 text-amber-700 group-hover:scale-110 transition-transform" />
+            <span className="hidden md:inline">Help & Guide</span>
+          </button>
+
           {/* Saved Destinations / Bucket list */}
           <button
             onClick={onOpenFavorites}
@@ -122,7 +133,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               {link.name}
             </a>
           ))}
-          <div className="pt-2">
+          <div className="pt-2 space-y-2">
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenHelp();
+              }}
+              className="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-amber-900 bg-amber-100 rounded-lg border border-amber-300"
+            >
+              <BookOpen className="w-4 h-4 text-amber-700" />
+              <span>Project Help & Cultural Guide</span>
+            </button>
             <a
               href="#interactive-map"
               onClick={() => setMobileMenuOpen(false)}

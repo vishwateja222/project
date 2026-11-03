@@ -1,7 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, X, ArrowRight, Sparkles, MapPin, Utensils, Music, Landmark, Shirt } from 'lucide-react';
+import {
+  Search,
+  X,
+  ArrowRight,
+  Sparkles,
+  MapPin,
+  Utensils,
+  Music,
+  Landmark,
+  Shirt,
+  Navigation,
+  ExternalLink,
+  ShieldCheck,
+  Compass
+} from 'lucide-react';
 import { searchCulturalEntities, SearchResult, getStateById } from '../data/indiaData';
 import { StateData } from '../types/culture';
+import {
+  searchDestinations,
+  DestinationItem,
+  getDirectionsUrl
+} from '../data/destinationsDatabase';
 
 // Verified high-resolution cultural asset paths for iconic Indian heritage entities
 export const CULTURAL_ASSET_MAP: Record<string, string> = {
@@ -72,20 +91,13 @@ export const CULTURAL_ASSET_MAP: Record<string, string> = {
 
 /**
  * Intelligent image mapping logic for search results.
- * Guarantees that specific cultural searches (such as 'Pongal', 'Taj Mahal', 'Hampi', etc.)
- * resolve directly to verified, high-resolution cultural assets rather than generic placeholders.
  */
 export function getSearchResultImage(item: SearchResult): string | undefined {
   const titleLower = item.title.toLowerCase();
   const subtitleLower = item.subtitle.toLowerCase();
   const text = `${titleLower} ${subtitleLower}`;
 
-  // 1. Direct high-priority check for Pongal (both harvest festival and sweet rice cuisine)
-  if (text.includes('pongal')) {
-    return CULTURAL_ASSET_MAP['pongal'];
-  }
-
-  // 2. Check for other local high-resolution generated heritage landmarks
+  if (text.includes('pongal')) return CULTURAL_ASSET_MAP['pongal'];
   if (text.includes('modhera') || (text.includes('sun temple') && (text.includes('gujarat') || item.stateId === 'GJ'))) {
     return CULTURAL_ASSET_MAP['modhera'];
   }
@@ -95,46 +107,25 @@ export function getSearchResultImage(item: SearchResult): string | undefined {
   if (text.includes('taj mahal') || (text.includes('agra') && item.category === 'Heritage Place')) {
     return CULTURAL_ASSET_MAP['taj mahal'];
   }
-  if (text.includes('hampi') || text.includes('vijayanagara')) {
-    return CULTURAL_ASSET_MAP['hampi'];
-  }
-  if (text.includes('mysore palace') || text.includes('amba vilas')) {
-    return CULTURAL_ASSET_MAP['mysore palace'];
-  }
-  if (text.includes('varanasi') || text.includes('ghat') || text.includes('kashi')) {
-    return CULTURAL_ASSET_MAP['varanasi'];
-  }
+  if (text.includes('hampi') || text.includes('vijayanagara')) return CULTURAL_ASSET_MAP['hampi'];
+  if (text.includes('mysore palace') || text.includes('amba vilas')) return CULTURAL_ASSET_MAP['mysore palace'];
+  if (text.includes('varanasi') || text.includes('ghat') || text.includes('kashi')) return CULTURAL_ASSET_MAP['varanasi'];
   if (text.includes('martand') || (text.includes('sun temple') && (item.stateId === 'JK' || text.includes('kashmir')))) {
     return CULTURAL_ASSET_MAP['martand sun temple'];
   }
   if (text.includes('dal lake') || text.includes('shikara') || (text.includes('srinagar') && item.stateId === 'JK')) {
     return CULTURAL_ASSET_MAP['dal lake'];
   }
-  if (text.includes('pheran') || text.includes('kahwa')) {
-    return CULTURAL_ASSET_MAP['pheran'];
-  }
-  if (text.includes('gulmarg') || text.includes('pahalgam') || text.includes('betaab')) {
-    return CULTURAL_ASSET_MAP['gulmarg'];
-  }
-  if (text.includes('konark') || text.includes('sun temple')) {
-    return CULTURAL_ASSET_MAP['konark'];
-  }
-  if (text.includes('jagannath') || text.includes('puri')) {
-    return CULTURAL_ASSET_MAP['jagannath'];
-  }
+  if (text.includes('pheran') || text.includes('kahwa')) return CULTURAL_ASSET_MAP['pheran'];
+  if (text.includes('gulmarg') || text.includes('pahalgam') || text.includes('betaab')) return CULTURAL_ASSET_MAP['gulmarg'];
+  if (text.includes('konark') || text.includes('sun temple')) return CULTURAL_ASSET_MAP['konark'];
+  if (text.includes('jagannath') || text.includes('puri')) return CULTURAL_ASSET_MAP['jagannath'];
 
-  // 3. Keyword check against cultural asset registry
   for (const [key, assetPath] of Object.entries(CULTURAL_ASSET_MAP)) {
-    if (text.includes(key)) {
-      return assetPath;
-    }
+    if (text.includes(key)) return assetPath;
   }
 
-  // 4. Return direct item.image if valid and non-empty
-  if (item.image && item.image.trim().length > 0) {
-    return item.image;
-  }
-
+  if (item.image && item.image.trim().length > 0) return item.image;
   return undefined;
 }
 
@@ -142,15 +133,20 @@ interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectResult: (state: StateData, tabTarget?: string) => void;
+  onSelectDestination?: (dest: DestinationItem) => void;
+  onShowDestinationOnMap?: (dest: DestinationItem) => void;
 }
 
 export const SearchModal: React.FC<SearchModalProps> = ({
   isOpen,
   onClose,
   onSelectResult,
+  onSelectDestination,
+  onShowDestinationOnMap,
 }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [matchedDestinations, setMatchedDestinations] = useState<DestinationItem[]>([]);
   const [failedImageKeys, setFailedImageKeys] = useState<Set<string>>(new Set());
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -160,15 +156,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     } else {
       setQuery('');
       setResults([]);
+      setMatchedDestinations([]);
       setFailedImageKeys(new Set());
     }
   }, [isOpen]);
 
   useEffect(() => {
-    if (query.trim().length >= 2) {
-      const found = searchCulturalEntities(query);
-      setResults(found);
+    const q = query.trim();
+    if (q.length >= 2) {
+      // 1. Search destination database
+      const matchedDests = searchDestinations(q);
+      setMatchedDestinations(matchedDests);
+
+      // 2. Search cultural entities
+      const foundEntities = searchCulturalEntities(q);
+      setResults(foundEntities);
     } else {
+      setMatchedDestinations([]);
       setResults([]);
     }
   }, [query]);
@@ -188,8 +192,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   if (!isOpen) return null;
 
   const popularSearches = [
-    'Pongal', 'Hampi', 'Brihadeeswarar', 'Kathakali', 'Mysore Silk', 'Litti Chokha', 
-    'Garba', 'Bhogali Bihu', 'Konark', 'Phulkari', 'Biryani'
+    'Taj Mahal, Agra',
+    'Hampi, Karnataka',
+    'Meenakshi Temple, Madurai',
+    'Charminar, Hyderabad',
+    'Jaipur City Palace',
+    'Varanasi Ghats',
+    'Konark Sun Temple',
+    'Golden Temple, Amritsar',
+    'Pongal',
+    'Kathakali'
   ];
 
   const getCategoryIcon = (cat: string) => {
@@ -204,10 +216,33 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
   };
 
+  const handleOpenGoogleDirections = (dest: DestinationItem, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    const url = getDirectionsUrl(dest);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleExploreOnMap = (dest: DestinationItem) => {
+    onClose();
+    if (onShowDestinationOnMap) {
+      onShowDestinationOnMap(dest);
+    } else {
+      const el = document.getElementById('interactive-map');
+      el?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleOpenDestinationDossier = (dest: DestinationItem) => {
+    onClose();
+    if (onSelectDestination) {
+      onSelectDestination(dest);
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-950/80 backdrop-blur-md flex items-start justify-center p-4 sm:p-6 pt-16 sm:pt-24 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-950/80 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 pt-12 sm:pt-20 animate-in fade-in duration-150">
       <div 
-        className="bg-[#FAF7F2] w-full max-w-2xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col text-stone-900"
+        className="bg-[#FAF7F2] w-full max-w-3xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col text-stone-900 max-h-[88vh]"
         role="dialog"
       >
         {/* Search Bar Input */}
@@ -216,7 +251,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search any Indian temple, dish, dance, textile, festival or state..."
+            placeholder="Search any destination, temple, monument, dish, dance or state..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="w-full text-base sm:text-lg bg-transparent text-stone-900 placeholder-stone-400 focus:outline-none"
@@ -224,137 +259,259 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 text-stone-400 hover:text-stone-600 rounded"
+              className="p-1 text-stone-400 hover:text-stone-600 rounded cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="p-1 text-stone-500 hover:text-stone-800 rounded text-xs font-mono border border-stone-200 px-2 py-1"
+            className="p-1 text-stone-500 hover:text-stone-800 rounded text-xs font-mono border border-stone-200 px-2 py-1 cursor-pointer"
           >
             ESC
           </button>
         </div>
 
         {/* Results / Suggestions Container */}
-        <div className="max-h-[60vh] overflow-y-auto p-4 sm:p-6 space-y-4">
+        <div className="overflow-y-auto p-4 sm:p-6 space-y-6 flex-1">
           {query.trim().length >= 2 ? (
-            results.length > 0 ? (
-              <div className="space-y-2">
-                <div className="text-xs font-semibold uppercase tracking-wider text-stone-500 px-1 mb-2">
-                  Found {results.length} Cultural Results
-                </div>
-                {results.map((item, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      const st = getStateById(item.stateId);
-                      if (st) {
-                        onClose();
-                        onSelectResult(st, item.tabTarget);
-                      }
-                    }}
-                    className="w-full text-left p-3.5 rounded-xl bg-white hover:bg-amber-50/70 border border-stone-200 hover:border-amber-300 transition-all flex items-center justify-between gap-3 group cursor-pointer shadow-2xs"
-                  >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      {(() => {
-                        const itemImage = getSearchResultImage(item);
-                        const multiImages = (item.images && item.images.length > 1) 
-                          ? item.images 
-                          : (itemImage ? [itemImage] : []);
-                        const imageKey = `${item.title}-${item.stateId}`;
-                        const isFailed = failedImageKeys.has(imageKey);
+            <>
+              {/* 1. DESTINATION SPOTLIGHT: Highlighted Monuments with 6-8+ Photos & GET DIRECTIONS */}
+              {matchedDestinations.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between px-1">
+                    <div className="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                      <Landmark className="w-4 h-4 text-amber-700" />
+                      <span>Destination Spotlight ({matchedDestinations.length} Places Found)</span>
+                    </div>
+                    <span className="text-[11px] text-stone-500">
+                      Exact GPS Coordinates & Turn-by-Turn Navigation
+                    </span>
+                  </div>
 
-                        if (multiImages.length > 0 && !isFailed) {
-                          return (
-                            <div className="relative w-14 h-12 rounded-lg overflow-hidden shrink-0 border border-stone-200 bg-stone-900 shadow-2xs group-hover:border-amber-400 transition-colors">
-                              <img
-                                src={itemImage || multiImages[0]}
-                                alt={item.title}
-                                referrerPolicy="no-referrer"
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                onError={() => {
-                                  setFailedImageKeys((prev) => new Set(prev).add(imageKey));
-                                }}
-                              />
-                              {multiImages.length > 1 && (
-                                <span className="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded bg-black/80 text-[8px] font-mono text-amber-300 font-bold">
-                                  {multiImages.length}📷
-                                </span>
-                              )}
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <div className="p-2.5 rounded-lg bg-stone-100 group-hover:bg-amber-100/70 text-amber-900 shrink-0 border border-stone-200/80 transition-colors">
-                            {getCategoryIcon(item.category)}
-                          </div>
-                        );
-                      })()}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-serif font-bold text-sm sm:text-base text-stone-900 group-hover:text-amber-900 transition-colors truncate">
-                            {item.title}
-                          </span>
-                          <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 shrink-0">
-                            {item.category}
-                          </span>
-                          {item.images && item.images.length > 1 && (
-                            <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/70 px-1.5 py-0.2 rounded hidden sm:inline-block">
-                              {item.images.length} Cinematic Views
+                  {matchedDestinations.slice(0, 3).map((dest) => (
+                    <div
+                      key={dest.id}
+                      className="p-4 sm:p-5 rounded-2xl bg-white border border-amber-300/80 shadow-sm hover:shadow-md transition-all space-y-3 group"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
+                              {dest.category}
                             </span>
-                          )}
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-700">
+                              {dest.stateName}
+                            </span>
+                            {dest.unescoStatus && (
+                              <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                                <ShieldCheck className="w-3 h-3" />
+                                UNESCO
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-baseline gap-2">
+                            <h3 className="font-cinzel font-bold text-lg sm:text-xl text-stone-900 group-hover:text-amber-900 transition-colors">
+                              {dest.name}
+                            </h3>
+                            {dest.nativeName && (
+                              <span className="font-serif text-sm text-stone-500 italic">
+                                ({dest.nativeName})
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5 text-xs text-stone-600">
+                            <MapPin className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                            <span>{dest.location}</span>
+                            <span className="text-stone-300">·</span>
+                            <span className="text-stone-500 font-mono text-[11px]">
+                              {dest.geoCoordinates.lat}° N, {dest.geoCoordinates.lng}° E
+                            </span>
+                          </div>
                         </div>
-                        <p className="text-xs text-stone-500 mt-0.5 line-clamp-1">
-                          {item.subtitle}
+
+                        {/* Top Action Buttons */}
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => handleOpenGoogleDirections(dest)}
+                            className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                          >
+                            <Navigation className="w-3.5 h-3.5 fill-current" />
+                            <span>GET DIRECTIONS</span>
+                            <ExternalLink className="w-3 h-3 opacity-80" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 6-8+ Photos Horizontal Preview Grid */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] text-stone-500">
+                          <span>Verified Photographic Perspectives ({dest.photos.length} Photos):</span>
+                          <span className="text-amber-800 font-medium">Click photo to open dossier</span>
+                        </div>
+                        <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
+                          {dest.photos.map((photo, pIdx) => (
+                            <button
+                              key={pIdx}
+                              onClick={() => handleOpenDestinationDossier(dest)}
+                              className="relative aspect-[16/11] rounded-md overflow-hidden bg-stone-900 border border-stone-200 hover:border-amber-500 transition-all cursor-pointer group/thumb"
+                            >
+                              <img
+                                src={photo.url}
+                                alt=""
+                                className="w-full h-full object-cover group-hover/thumb:scale-110 transition-transform duration-300"
+                              />
+                              <div className="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] text-white truncate px-0.5 text-center">
+                                {photo.perspectiveTag}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Brief Info & Action Footer */}
+                      <div className="pt-2 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <p className="text-stone-600 line-clamp-1 italic font-serif">
+                          "{dest.tagline}"
                         </p>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleExploreOnMap(dest)}
+                            className="px-2.5 py-1 rounded bg-stone-100 hover:bg-amber-100 text-stone-700 hover:text-amber-900 font-medium transition-colors cursor-pointer flex items-center gap-1"
+                          >
+                            <Compass className="w-3 h-3 text-amber-700" />
+                            <span>Show on Map</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleOpenDestinationDossier(dest)}
+                            className="px-3 py-1 rounded bg-stone-900 hover:bg-stone-800 text-white font-medium transition-colors cursor-pointer flex items-center gap-1"
+                          >
+                            <span>Full Dossier</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </div>
                       </div>
                     </div>
-
-                    {/* Multi-Photo Thumbnail Preview for searched place or state */}
-                    {item.images && item.images.length > 1 && (
-                      <div className="hidden md:flex items-center gap-1 shrink-0">
-                        {item.images.slice(1, 4).map((imgUrl, i) => (
-                          <div key={i} className="w-8 h-8 rounded-md overflow-hidden border border-stone-200/80 bg-stone-100 shadow-2xs">
-                            <img src={imgUrl} alt="" className="w-full h-full object-cover" />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-amber-800 transition-colors shrink-0" />
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12 text-stone-500 text-sm">
-                No cultural records found for "<strong className="text-stone-800">{query}</strong>".
-                <div className="mt-2 text-xs">
-                  Try searching for iconic terms like <em>Kathak</em>, <em>Saree</em>, <em>Biryani</em>, or <em>Puri</em>.
+                  ))}
                 </div>
-              </div>
-            )
+              )}
+
+              {/* 2. CULTURAL ENTITIES & STATE DIRECTORY RESULTS */}
+              {results.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-stone-500 px-1">
+                    Cultural Traditions & Heritage Results ({results.length})
+                  </div>
+                  {results.map((item, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => {
+                        const st = getStateById(item.stateId);
+                        if (st) {
+                          onClose();
+                          onSelectResult(st, item.tabTarget);
+                        }
+                      }}
+                      className="w-full text-left p-3.5 rounded-xl bg-white hover:bg-amber-50/70 border border-stone-200 hover:border-amber-300 transition-all flex items-center justify-between gap-3 group cursor-pointer shadow-2xs"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        {(() => {
+                          const itemImage = getSearchResultImage(item);
+                          const multiImages = (item.images && item.images.length > 1) 
+                            ? item.images 
+                            : (itemImage ? [itemImage] : []);
+                          const imageKey = `${item.title}-${item.stateId}`;
+                          const isFailed = failedImageKeys.has(imageKey);
+
+                          if (multiImages.length > 0 && !isFailed) {
+                            return (
+                              <div className="relative w-14 h-12 rounded-lg overflow-hidden shrink-0 border border-stone-200 bg-stone-900 shadow-2xs group-hover:border-amber-400 transition-colors">
+                                <img
+                                  src={itemImage || multiImages[0]}
+                                  alt={item.title}
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  onError={() => {
+                                    setFailedImageKeys((prev) => new Set(prev).add(imageKey));
+                                  }}
+                                />
+                                {multiImages.length > 1 && (
+                                  <span className="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded bg-black/80 text-[8px] font-mono text-amber-300 font-bold">
+                                    {multiImages.length}📷
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          return (
+                            <div className="p-2.5 rounded-lg bg-stone-100 group-hover:bg-amber-100/70 text-amber-900 shrink-0 border border-stone-200/80 transition-colors">
+                              {getCategoryIcon(item.category)}
+                            </div>
+                          );
+                        })()}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-serif font-bold text-sm sm:text-base text-stone-900 group-hover:text-amber-900 transition-colors truncate">
+                              {item.title}
+                            </span>
+                            <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 shrink-0">
+                              {item.category}
+                            </span>
+                          </div>
+                          <p className="text-xs text-stone-500 mt-0.5 line-clamp-1">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-amber-800 transition-colors shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* No Results Fallback */}
+              {matchedDestinations.length === 0 && results.length === 0 && (
+                <div className="text-center py-12 text-stone-500 text-sm">
+                  No cultural records found for "<strong className="text-stone-800">{query}</strong>".
+                  <div className="mt-2 text-xs">
+                    Try searching for famous destinations like <em>Taj Mahal</em>, <em>Hampi</em>, <em>Meenakshi Temple</em>, <em>Charminar</em>, or <em>Konark</em>.
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Popular Heritage Inquiries:
+                Popular Destination & Heritage Inquiries:
               </div>
               <div className="flex flex-wrap gap-2">
                 {popularSearches.map((term) => (
                   <button
                     key={term}
-                    onClick={() => setQuery(term)}
-                    className="px-3 py-1.5 text-xs font-medium text-stone-700 bg-white hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 rounded-lg border border-stone-200 shadow-2xs transition-colors cursor-pointer"
+                    onClick={() => setQuery(term.split(',')[0].trim())}
+                    className="px-3.5 py-1.5 text-xs font-medium text-stone-700 bg-white hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 rounded-lg border border-stone-200 shadow-2xs transition-colors cursor-pointer flex items-center gap-1.5"
                   >
-                    {term}
+                    <Search className="w-3 h-3 text-amber-700" />
+                    <span>{term}</span>
                   </button>
                 ))}
               </div>
 
-              <div className="pt-4 border-t border-stone-200 text-xs text-stone-500 leading-relaxed">
-                Tip: You can search across all 28 states and 8 UTs for ancient temples, regional foods, textile weaves, classical dances, and harvest festivals.
+              {/* Quick Feature Highlights Card */}
+              <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-stone-700 space-y-2">
+                <div className="font-bold text-amber-950 flex items-center gap-1.5">
+                  <Navigation className="w-4 h-4 text-amber-700" />
+                  <span>Smart Location Search & Turn-by-Turn Directions:</span>
+                </div>
+                <p className="leading-relaxed">
+                  Search any Indian destination (e.g., <strong>Taj Mahal</strong>, <strong>Hampi</strong>, <strong>Meenakshi Temple</strong>, <strong>Charminar</strong>, <strong>Jaipur City Palace</strong>, <strong>Varanasi</strong>) to instantly view authentic multi-angle photographs, exact GPS coordinates, nearest airports, and click <strong>GET DIRECTIONS</strong> to launch real-time Google Maps routing.
+                </p>
               </div>
             </div>
           )}

@@ -9,6 +9,7 @@ import {
   Sparkles,
   Layers,
   ChevronRight,
+  ChevronLeft,
   ArrowRight,
   Shirt,
   Utensils,
@@ -18,29 +19,76 @@ import {
   Bookmark,
   Scale,
   Camera,
-  Play
+  Play,
+  Pause,
+  Grid,
+  LayoutList,
+  Mountain,
+  Eye,
+  Check
 } from 'lucide-react';
 import { ALL_STATES_AND_UTS, getStateById } from '../data/indiaData';
 import { StateData } from '../types/culture';
+import { DestinationItem, getDestinationById, DESTINATIONS_DATABASE } from '../data/destinationsDatabase';
+import {
+  getStateEightCategories,
+  CATEGORY_METADATA,
+  EightCategoryKey,
+  CategoryGalleryItem
+} from '../data/stateEightCategories';
 
 interface HelpModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenSearch?: () => void;
   onSelectState?: (state: StateData, tab?: 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places') => void;
+  onSelectDestination?: (dest: DestinationItem) => void;
   onNavigateToSection?: (sectionId: string) => void;
 }
 
-type TabType = 'overview' | 'how-to' | 'festivals' | 'map' | 'monuments' | 'dress' | 'food';
+type TabType = 'overview' | 'gallery' | 'how-to' | 'festivals' | 'map' | 'monuments' | 'dress' | 'food';
 
 export const HelpModal: React.FC<HelpModalProps> = ({
   isOpen,
   onClose,
   onOpenSearch,
   onSelectState,
+  onSelectDestination,
   onNavigateToSection
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+
+  // State Reference Image Gallery (8 Categories) State
+  const [selectedGalleryStateId, setSelectedGalleryStateId] = useState<string>('KA');
+  const [selectedCategoryKey, setSelectedCategoryKey] = useState<EightCategoryKey>('heritage');
+  const [gallerySlideIndex, setGallerySlideIndex] = useState<number>(0);
+  const [isPlayingGallery, setIsPlayingGallery] = useState<boolean>(true);
+  const [gallerySearch, setGallerySearch] = useState<string>('');
+  const [galleryViewMode, setGalleryViewMode] = useState<'slideshow' | 'grid'>('slideshow');
+
+  // Auto-slide effect for Gallery Slideshow
+  useEffect(() => {
+    if (!isPlayingGallery || activeTab !== 'gallery') return;
+    const items = getStateEightCategories(selectedGalleryStateId)[selectedCategoryKey] || [];
+    if (items.length <= 1) return;
+
+    const timer = setInterval(() => {
+      setGallerySlideIndex((prev) => (prev + 1) % items.length);
+    }, 4500);
+
+    return () => clearInterval(timer);
+  }, [isPlayingGallery, activeTab, selectedGalleryStateId, selectedCategoryKey]);
+
+  // Reset slide index when state or category changes
+  const handleSelectGalleryState = (stateId: string) => {
+    setSelectedGalleryStateId(stateId);
+    setGallerySlideIndex(0);
+  };
+
+  const handleSelectGalleryCategory = (key: EightCategoryKey) => {
+    setSelectedCategoryKey(key);
+    setGallerySlideIndex(0);
+  };
 
   // Close on Escape key
   useEffect(() => {
@@ -65,6 +113,16 @@ export const HelpModal: React.FC<HelpModalProps> = ({
     if (state && onSelectState) {
       onClose();
       onSelectState(state, tab);
+    }
+  };
+
+  const openDestinationQuickly = (destId: string) => {
+    const dest = getDestinationById(destId);
+    if (dest && onSelectDestination) {
+      onClose();
+      onSelectDestination(dest);
+    } else if (dest && onSelectState) {
+      openStateQuickly(dest.stateId, 'places');
     }
   };
 
@@ -138,6 +196,18 @@ export const HelpModal: React.FC<HelpModalProps> = ({
             >
               <Sparkles className="w-4 h-4" />
               Project Title & Mission
+            </button>
+
+            <button
+              onClick={() => setActiveTab('gallery')}
+              className={`px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'gallery'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold ring-2 ring-amber-400/40'
+                  : 'bg-white/10 text-stone-300 hover:bg-white/15 hover:text-white'
+              }`}
+            >
+              <Camera className="w-4 h-4 text-amber-300" />
+              State Reference Image Gallery (8 Categories)
             </button>
 
             <button
@@ -320,6 +390,363 @@ export const HelpModal: React.FC<HelpModalProps> = ({
               </div>
             </div>
           )}
+
+          {/* ========================================================================= */}
+          {/* TAB: STATE REFERENCE IMAGE GALLERY (8 AUTHENTIC CATEGORIES)               */}
+          {/* ========================================================================= */}
+          {activeTab === 'gallery' && (() => {
+            const currentEightCategories = getStateEightCategories(selectedGalleryStateId);
+            const selectedStateData = getStateById(selectedGalleryStateId);
+            const categoryItems: CategoryGalleryItem[] =
+              currentEightCategories[selectedCategoryKey] || [];
+            const safeSlideIndex =
+              categoryItems.length > 0 ? gallerySlideIndex % categoryItems.length : 0;
+            const currentItem: CategoryGalleryItem | undefined = categoryItems[safeSlideIndex];
+
+            // Filter states by search
+            const filteredGalleryStates = ALL_STATES_AND_UTS.filter((st) => {
+              const q = gallerySearch.trim().toLowerCase();
+              return !q || st.name.toLowerCase().includes(q) || st.id.toLowerCase().includes(q) || st.capital.toLowerCase().includes(q);
+            });
+
+            const categoryTabKeys: EightCategoryKey[] = [
+              'heritage',
+              'temples',
+              'tourist',
+              'topography',
+              'food',
+              'culture',
+              'dress',
+              'festivals'
+            ];
+
+            return (
+              <div className="space-y-6">
+                {/* Header Banner */}
+                <div className="bg-white p-6 rounded-2xl border border-amber-200/80 shadow-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 text-xs font-semibold uppercase tracking-wider mb-2">
+                        <Camera className="w-3.5 h-3.5 text-amber-700" />
+                        <span>State Reference Image Gallery (8 Categories)</span>
+                      </div>
+                      <h3 className="font-cinzel text-xl sm:text-2xl font-bold text-stone-900">
+                        {currentEightCategories.stateName} — Authentic Multi-Image Archives
+                      </h3>
+                      <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-2xl leading-relaxed">
+                        Every state and union territory features rich visual archives (&gt;3 to 8 verified photographs per category). 
+                        Zero cross-state pollution: authentic temples, topography, gastronomy, and cultural heritage.
+                      </p>
+                    </div>
+
+                    {/* View Switcher: Slideshow vs Grid */}
+                    <div className="flex items-center gap-1.5 bg-stone-100 p-1.5 rounded-xl border border-stone-200 self-start sm:self-auto shrink-0">
+                      <button
+                        onClick={() => setGalleryViewMode('slideshow')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                          galleryViewMode === 'slideshow'
+                            ? 'bg-amber-700 text-white shadow-xs'
+                            : 'text-stone-700 hover:text-stone-950 hover:bg-stone-200'
+                        }`}
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span>Slideshow</span>
+                      </button>
+                      <button
+                        onClick={() => setGalleryViewMode('grid')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                          galleryViewMode === 'grid'
+                            ? 'bg-amber-700 text-white shadow-xs'
+                            : 'text-stone-700 hover:text-stone-950 hover:bg-stone-200'
+                        }`}
+                      >
+                        <Grid className="w-3.5 h-3.5" />
+                        <span>All Photos ({categoryItems.length})</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* State Picker & Search Bar */}
+                <div className="bg-stone-900 text-white p-4 rounded-2xl border border-stone-800 shadow-md space-y-3">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-amber-400">
+                      <MapPin className="w-4 h-4 text-amber-500" />
+                      <span>Select State or Union Territory (All 36 Available):</span>
+                    </div>
+
+                    {/* Quick Search Input */}
+                    <div className="relative max-w-xs w-full">
+                      <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        placeholder="Filter states (e.g. Ladakh, Kerala, Sikkim)..."
+                        value={gallerySearch}
+                        onChange={(e) => setGallerySearch(e.target.value)}
+                        className="w-full pl-8 pr-3 py-1.5 text-xs bg-stone-800 border border-stone-700 rounded-lg text-white placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Horizontal Scrollable State Badges */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+                    {filteredGalleryStates.map((st) => {
+                      const isSelected = selectedGalleryStateId === st.id;
+                      return (
+                        <button
+                          key={st.id}
+                          onClick={() => handleSelectGalleryState(st.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
+                            isSelected
+                              ? 'bg-amber-600 text-white font-bold shadow-sm ring-2 ring-amber-400/50'
+                              : 'bg-stone-800/80 text-stone-300 hover:bg-stone-700 hover:text-white border border-stone-700/60'
+                          }`}
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full inline-block"
+                            style={{ backgroundColor: st.mapColor }}
+                          />
+                          <span>{st.name}</span>
+                          <span className="text-[10px] opacity-75 font-mono">({st.id})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 8 Categories Navigation Selector */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {categoryTabKeys.map((key, idx) => {
+                    const isSelected = selectedCategoryKey === key;
+                    const meta = CATEGORY_METADATA[key];
+                    const count = (currentEightCategories[key] || []).length;
+
+                    return (
+                      <button
+                        key={key}
+                        onClick={() => handleSelectGalleryCategory(key)}
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                          isSelected
+                            ? 'bg-amber-700 text-white border-amber-600 shadow-md ring-2 ring-amber-500/30'
+                            : 'bg-white hover:bg-amber-50/50 border-stone-200 text-stone-800'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-bold truncate">
+                            {meta.label}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                              isSelected
+                                ? 'bg-black/30 text-amber-200'
+                                : 'bg-stone-100 text-amber-800'
+                            }`}
+                          >
+                            {count} Photos
+                          </span>
+                        </div>
+                        <span
+                          className={`text-[11px] truncate font-serif italic ${
+                            isSelected ? 'text-amber-100' : 'text-stone-500'
+                          }`}
+                        >
+                          {meta.countBadge}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* VISUAL VIEWER: SLIDESHOW MODE OR FULL GRID MODE */}
+                {galleryViewMode === 'slideshow' && currentItem ? (
+                  <div className="bg-stone-950 rounded-2xl overflow-hidden border border-stone-800 shadow-xl relative text-white">
+                    {/* Main High-Res Slide Container */}
+                    <div className="relative aspect-[16/9] sm:aspect-[16/10] max-h-[500px] w-full overflow-hidden bg-black flex items-center justify-center">
+                      <img
+                        key={currentItem.url}
+                        src={currentItem.url}
+                        alt={currentItem.title}
+                        className="w-full h-full object-cover animate-in fade-in zoom-in-105 duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/30 to-stone-950/20" />
+
+                      {/* Top Bar on Slide */}
+                      <div className="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 flex items-center justify-between z-10">
+                        <div className="flex items-center gap-2">
+                          <span className="px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-amber-300 text-xs font-semibold border border-amber-500/40">
+                            {CATEGORY_METADATA[selectedCategoryKey].label}
+                          </span>
+                          <span className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-stone-300 text-xs font-mono">
+                            {safeSlideIndex + 1} / {categoryItems.length}
+                          </span>
+                        </div>
+
+                        {/* Slideshow Play / Pause Control */}
+                        <button
+                          onClick={() => setIsPlayingGallery((prev) => !prev)}
+                          className="px-3 py-1 rounded-full bg-black/75 backdrop-blur-md hover:bg-black text-xs font-semibold flex items-center gap-1.5 border border-white/20 cursor-pointer text-stone-200 hover:text-white transition-colors"
+                          title={isPlayingGallery ? 'Pause Auto-Slideshow' : 'Play Auto-Slideshow'}
+                        >
+                          {isPlayingGallery ? (
+                            <>
+                              <Pause className="w-3.5 h-3.5 text-amber-400" />
+                              <span>Auto-Slide On</span>
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3.5 h-3.5 text-emerald-400" />
+                              <span>Paused</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      {/* Prev / Next Floating Arrows */}
+                      <button
+                        onClick={() =>
+                          setGallerySlideIndex(
+                            (prev) => (prev - 1 + categoryItems.length) % categoryItems.length
+                          )
+                        }
+                        className="absolute left-3 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-black/60 hover:bg-amber-700/80 backdrop-blur-md text-white border border-white/20 transition-all cursor-pointer z-10"
+                        aria-label="Previous Photo"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          setGallerySlideIndex((prev) => (prev + 1) % categoryItems.length)
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-black/60 hover:bg-amber-700/80 backdrop-blur-md text-white border border-white/20 transition-all cursor-pointer z-10"
+                        aria-label="Next Photo"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+
+                      {/* Bottom Caption Overlay */}
+                      <div className="absolute bottom-4 inset-x-4 sm:bottom-6 sm:inset-x-6 z-10 space-y-1.5">
+                        <div className="flex items-center gap-2 text-amber-400 text-xs font-medium">
+                          <MapPin className="w-3.5 h-3.5 shrink-0" />
+                          <span>{currentItem.location}</span>
+                          <span>·</span>
+                          <span className="text-stone-300 font-serif italic">{currentItem.subtitle}</span>
+                        </div>
+                        <h4 className="font-cinzel text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-wide">
+                          {currentItem.title}
+                        </h4>
+                        <p className="text-xs sm:text-sm text-stone-200 line-clamp-2 max-w-3xl font-sans leading-relaxed">
+                          {currentItem.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Bottom Thumbnail Strip */}
+                    <div className="p-3 bg-stone-900 border-t border-stone-800 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin flex-1">
+                        {categoryItems.map((item, idx) => {
+                          const isThumbActive = idx === safeSlideIndex;
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => setGallerySlideIndex(idx)}
+                              className={`relative w-16 h-12 rounded-lg overflow-hidden shrink-0 border transition-all cursor-pointer ${
+                                isThumbActive
+                                  ? 'border-amber-400 ring-2 ring-amber-400/50 scale-105'
+                                  : 'border-white/10 opacity-60 hover:opacity-100'
+                              }`}
+                            >
+                              <img
+                                src={item.url}
+                                alt={item.title}
+                                className="w-full h-full object-cover"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Explore Deep Button */}
+                      <button
+                        onClick={() => {
+                          const tabTarget =
+                            selectedCategoryKey === 'heritage' || selectedCategoryKey === 'tourist'
+                              ? 'places'
+                              : selectedCategoryKey === 'food'
+                              ? 'food'
+                              : selectedCategoryKey === 'dress'
+                              ? 'dressing'
+                              : selectedCategoryKey === 'festivals'
+                              ? 'festivals'
+                              : 'culture';
+                          openStateQuickly(selectedGalleryStateId, tabTarget);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 shadow-md"
+                      >
+                        <span>Open State Dossier</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  /* GRID MODE: ALL PHOTOS IN CATEGORY DISPLAYED SIMULTANEOUSLY */
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {categoryItems.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition-shadow group flex flex-col"
+                      >
+                        <div className="relative aspect-[16/10] overflow-hidden bg-stone-900">
+                          <img
+                            src={item.url}
+                            alt={item.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 backdrop-blur-sm text-[10px] text-amber-300 font-semibold border border-amber-500/30">
+                            #{idx + 1}
+                          </div>
+                        </div>
+
+                        <div className="p-4 flex-1 flex flex-col justify-between">
+                          <div>
+                            <div className="text-[11px] text-amber-800 font-medium flex items-center gap-1 mb-1">
+                              <MapPin className="w-3 h-3 text-amber-600 shrink-0" />
+                              <span className="truncate">{item.location}</span>
+                            </div>
+                            <h5 className="font-cinzel font-bold text-sm text-stone-900 mb-1 leading-snug">
+                              {item.title}
+                            </h5>
+                            <p className="text-xs text-stone-500 font-serif italic mb-2 line-clamp-1">
+                              {item.subtitle}
+                            </p>
+                            <p className="text-xs text-stone-600 line-clamp-3 leading-relaxed">
+                              {item.description}
+                            </p>
+                          </div>
+
+                          <div className="pt-3 mt-3 border-t border-stone-100 flex items-center justify-between">
+                            <span className="text-[10px] font-semibold text-stone-500 uppercase">
+                              Verified Authentic
+                            </span>
+                            <button
+                              onClick={() => {
+                                setGallerySlideIndex(idx);
+                                setGalleryViewMode('slideshow');
+                              }}
+                              className="text-xs font-semibold text-amber-700 hover:text-amber-900 cursor-pointer flex items-center gap-1"
+                            >
+                              <span>View Slideshow</span>
+                              <ChevronRight className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* TAB 2: STEP-BY-STEP OPERATION GUIDE */}
           {activeTab === 'how-to' && (
@@ -642,32 +1069,96 @@ export const HelpModal: React.FC<HelpModalProps> = ({
                   </div>
                 </div>
 
-                {/* Highlighted Monuments */}
+                {/* Highlighted Monuments & Directions */}
                 <div className="space-y-3 pt-2">
-                  <h4 className="font-semibold text-stone-900 text-sm">Explore Key Cultural Monuments:</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-semibold text-stone-900 text-sm">Instant Landmark Dossiers & Directions:</h4>
+                    <span className="text-[11px] text-amber-800 font-medium">Click any place for 8+ photos & Google Maps routing</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     <div 
-                      onClick={() => openStateQuickly('GJ', 'places')}
-                      className="p-3 bg-stone-50 hover:bg-amber-50/70 rounded-lg border border-stone-200 hover:border-amber-300 transition-all cursor-pointer group"
+                      onClick={() => openDestinationQuickly('taj-mahal')}
+                      className="p-3 bg-white hover:bg-amber-50/80 rounded-xl border border-stone-200 hover:border-amber-400 transition-all cursor-pointer group shadow-2xs"
                     >
-                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800">Rani ki Vav & Sun Temple Modhera</h5>
-                      <p className="text-[11px] text-stone-500 mt-0.5">Gujarat • 4+ Authentic Views (Surya Kund, Stepwell, Torana)</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded">Agra, UP</span>
+                        <span className="text-[10px] text-emerald-700 font-medium">8 Photos + Directions</span>
+                      </div>
+                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800 mt-1">Taj Mahal</h5>
+                      <p className="text-[11px] text-stone-500 mt-0.5">UNESCO World Heritage • Makrana marble symmetry & Charbagh</p>
                     </div>
 
                     <div 
-                      onClick={() => openStateQuickly('OD', 'places')}
-                      className="p-3 bg-stone-50 hover:bg-amber-50/70 rounded-lg border border-stone-200 hover:border-amber-300 transition-all cursor-pointer group"
+                      onClick={() => openDestinationQuickly('hampi')}
+                      className="p-3 bg-white hover:bg-amber-50/80 rounded-xl border border-stone-200 hover:border-amber-400 transition-all cursor-pointer group shadow-2xs"
                     >
-                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800">Konark Sun Temple & Jagannath Puri</h5>
-                      <p className="text-[11px] text-stone-500 mt-0.5">Odisha • 4+ Views (Stone Chariot Wheel, Sanctum, Natya Mandapa)</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded">Karnataka</span>
+                        <span className="text-[10px] text-emerald-700 font-medium">8 Photos + Directions</span>
+                      </div>
+                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800 mt-1">Hampi (Vijayanagara)</h5>
+                      <p className="text-[11px] text-stone-500 mt-0.5">UNESCO World Heritage • Monolithic Stone Chariot & Virupaksha</p>
                     </div>
 
                     <div 
-                      onClick={() => openStateQuickly('KA', 'places')}
-                      className="p-3 bg-stone-50 hover:bg-amber-50/70 rounded-lg border border-stone-200 hover:border-amber-300 transition-all cursor-pointer group"
+                      onClick={() => openDestinationQuickly('meenakshi-temple')}
+                      className="p-3 bg-white hover:bg-amber-50/80 rounded-xl border border-stone-200 hover:border-amber-400 transition-all cursor-pointer group shadow-2xs"
                     >
-                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800">Hampi & Virupaksha Temple</h5>
-                      <p className="text-[11px] text-stone-500 mt-0.5">Karnataka • 4+ Views (Stone Chariot, Tungabhadra Boulders)</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded">Madurai, TN</span>
+                        <span className="text-[10px] text-emerald-700 font-medium">8 Photos + Directions</span>
+                      </div>
+                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800 mt-1">Meenakshi Amman Temple</h5>
+                      <p className="text-[11px] text-stone-500 mt-0.5">33,000 sculptures, 14 towering gopurams & 1000-pillar hall</p>
+                    </div>
+
+                    <div 
+                      onClick={() => openDestinationQuickly('charminar')}
+                      className="p-3 bg-white hover:bg-amber-50/80 rounded-xl border border-stone-200 hover:border-amber-400 transition-all cursor-pointer group shadow-2xs"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded">Hyderabad, TG</span>
+                        <span className="text-[10px] text-emerald-700 font-medium">8 Photos + Directions</span>
+                      </div>
+                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800 mt-1">Charminar</h5>
+                      <p className="text-[11px] text-stone-500 mt-0.5">1591 CE Qutb Shahi monument with four 56m minarets & Laad Bazaar</p>
+                    </div>
+
+                    <div 
+                      onClick={() => openDestinationQuickly('city-palace-jaipur')}
+                      className="p-3 bg-white hover:bg-amber-50/80 rounded-xl border border-stone-200 hover:border-amber-400 transition-all cursor-pointer group shadow-2xs"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded">Jaipur, RJ</span>
+                        <span className="text-[10px] text-emerald-700 font-medium">8 Photos + Directions</span>
+                      </div>
+                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800 mt-1">City Palace & Hawa Mahal</h5>
+                      <p className="text-[11px] text-stone-500 mt-0.5">Peacock Gate, Chandra Mahal & 953-jharokha Palace of Winds</p>
+                    </div>
+
+                    <div 
+                      onClick={() => openDestinationQuickly('varanasi-ghats')}
+                      className="p-3 bg-white hover:bg-amber-50/80 rounded-xl border border-stone-200 hover:border-amber-400 transition-all cursor-pointer group shadow-2xs"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded">Varanasi, UP</span>
+                        <span className="text-[10px] text-emerald-700 font-medium">8 Photos + Directions</span>
+                      </div>
+                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800 mt-1">Varanasi Ghats & Kashi</h5>
+                      <p className="text-[11px] text-stone-500 mt-0.5">84 sacred river ghats, twilight Ganga Aarti & Jyotirlinga</p>
+                    </div>
+
+                    <div 
+                      onClick={() => openDestinationQuickly('konark-sun-temple')}
+                      className="p-3 bg-white hover:bg-amber-50/80 rounded-xl border border-stone-200 hover:border-amber-400 transition-all cursor-pointer group shadow-2xs col-span-1 sm:col-span-2 md:col-span-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded">Konark, Odisha</span>
+                        <span className="text-[10px] text-emerald-700 font-medium">Verified 8 Photos + Directions</span>
+                      </div>
+                      <h5 className="font-semibold text-stone-900 text-xs group-hover:text-amber-800 mt-1">Konark Sun Temple (Black Pagoda)</h5>
+                      <p className="text-[11px] text-stone-500 mt-0.5">13th-century 24-spoke solar chariot sundial wheel, Jagamohana hall, Natamandira dance pavilion & war steeds</p>
                     </div>
                   </div>
                 </div>
