@@ -303,3 +303,116 @@ export const INDIA_MAP_PATHS: MapRegionPath[] = [
     defaultColor: "#0369a1"
   }
 ];
+
+/**
+ * Geographically calibrated external national boundary outline of India.
+ * Traces the complete external perimeter of India in 800x920 SVG coordinate space:
+ * - Northern Himalayan Crown (Jammu & Kashmir, Karakoram, Siachen, and Ladakh peaks)
+ * - Northwestern & Western desert borders of Punjab, Rajasthan, and Great Rann of Kutch
+ * - Kathiawar / Saurashtra peninsula, Gulf of Kutch, and Gulf of Khambhat in Gujarat
+ * - Arabian Sea coastline (Konkan Maharashtra, Goa, Karavali Karnataka, and Malabar Kerala)
+ * - Southern peninsular apex at Kanyakumari (Cape Comorin)
+ * - Bay of Bengal coastline (Coromandel Tamil Nadu, Palk Strait, Andhra Pradesh, and Odisha)
+ * - Bengal delta & Sundarbans estuarine mouth
+ * - Siliguri corridor (Chicken's Neck) & Sikkim Himalayan notch (Kangchenjunga)
+ * - Arunachal Pradesh northern Himalayan ridge (McMahon Line) to Dong / Kibithu eastern frontier
+ * - Indo-Myanmar eastern borders of Nagaland, Manipur, and Mizoram
+ * - Tripura enclave and Meghalaya Shillong plateau
+ * - Northern international boundary along Nepal and Tibet back to Uttarakhand and Ladakh
+ */
+export const INDIA_EXTERNAL_OUTLINE_PATH = 
+  // 1. NORTHERN HIMALAYAN CROWN (Jammu & Kashmir & Ladakh)
+  "M 198,92 " +
+  "C 205,82 220,70 236,64 " +
+  "C 255,56 278,50 298,52 " + // Northernmost apex of India (Siachen / Karakoram / Indira Col)
+  "C 318,54 338,62 352,78 " +
+  "C 365,92 376,112 378,135 " + // Eastern Ladakh / Aksai Chin border
+  "C 378,150 365,160 345,165 " +
+  // 2. HIMACHAL & UTTARAKHAND FRONTIER WITH TIBET
+  "C 332,168 335,198 344,228 " +
+  "C 348,245 342,262 334,272 " + // Lipulekh / Nepal trijunction
+  // 3. NORTHERN NEPAL FRONTIER (along UP & Bihar)
+  "C 320,270 305,270 295,270 " +
+  "C 335,285 378,308 430,332 " +
+  "C 468,340 495,342 515,340 " + // Border reaching Mechi river / Siliguri
+  // 4. SIKKIM HIMALAYAN NOTCH
+  "C 515,322 520,300 524,278 " + // Western Sikkim ridge (Kangchenjunga)
+  "C 528,272 536,272 540,278 " + // Northern Sikkim crest
+  "C 542,298 538,308 540,312 " + // Eastern Sikkim border with Bhutan
+  // 5. BHUTAN BORDER & ARUNACHAL PRADESH CREST (McMahon Line)
+  "C 555,306 575,288 592,272 " + // Tawang entrance
+  "C 620,258 655,254 688,262 " + // Central Arunachal Himalayan spine
+  "C 712,272 728,292 736,312 " + // Easternmost tip of India (Dong / Kibithu)
+  // 6. INDO-MYANMAR EASTERN MOUNTAIN BORDER (Nagaland, Manipur, Mizoram)
+  "C 730,322 720,328 715,332 " +
+  "C 712,348 708,362 705,372 " + // Naga Hills
+  "C 702,388 698,405 695,416 " + // Manipur ridges
+  "C 686,438 676,458 665,472 " + // Southern tip of Mizoram (Tuipang)
+  // 7. MIZORAM-BANGLADESH & TRIPURA ENCLAVE
+  "C 652,464 642,452 638,446 " +
+  "C 626,442 612,438 608,432 " + // Southern Tripura
+  "C 606,418 610,408 615,402 " + // Western Tripura (Agartala border)
+  "C 626,402 636,402 640,402 " + // Northern Tripura
+  // 8. MEGHALAYA SHILLONG PLATEAU
+  "C 630,380 620,368 615,364 " +
+  "C 602,368 592,370 588,370 " + // Southern Khasi/Garo hills rising over Surma
+  "C 578,362 570,358 568,355 " + // Western Garo hills (Dalu)
+  // 9. BENGAL DELTA & SUNDARBANS (Bay of Bengal Coast begins)
+  "C 552,348 544,342 540,340 " +
+  "C 538,368 542,402 545,432 " +
+  "C 536,462 528,480 522,492 " + // Sundarbans delta mouth
+  // 10. EAST COAST: ODISHA & ANDHRA PRADESH
+  "C 506,478 492,464 485,466 " + // Digha / Balasore
+  "C 475,488 458,512 444,536 " + // Mahanadi delta / Konark & Puri
+  "C 428,552 418,556 412,562 " + // Chilika / Ganjam
+  "C 398,586 382,618 368,652 " + // Visakhapatnam / Godavari delta
+  "C 354,682 344,716 338,746 " + // Krishna delta / Ongole / Nellore
+  // 11. TAMIL NADU COROMANDEL COAST & PALK STRAIT
+  "C 332,762 328,788 322,812 " + // Chennai & Puducherry
+  "C 316,832 308,848 296,862 " + // Kaveri delta down to Gulf of Mannar
+  "C 285,876 274,882 265,882 " + // KANYAKUMARI (Cape Comorin - Iconic Southern Apex)
+  // 12. MALABAR COAST OF KERALA (Arabian Sea begins)
+  "C 255,872 245,845 238,822 " + // Kovalam & Thiruvananthapuram
+  "C 230,798 222,768 216,742 " + // Kochi & Kozhikode
+  // 13. KARNATAKA KARAVALI & GOA COAST
+  "C 210,715 204,680 198,654 " + // Mangaluru, Udupi & Gokarna
+  "C 195,644 192,636 190,628 " + // Goa (Panaji & Mormugao)
+  // 14. KONKAN COAST OF MAHARASHTRA
+  "C 184,600 178,570 174,545 " + // Ratnagiri & Raigad
+  "C 168,524 165,514 162,508 " + // Mumbai Harbour & Daman
+  // 15. GUJARAT COAST: KATHIAWAR / SAURASHTRA PENINSULA
+  "C 148,504 130,498 114,504 " + // Gulf of Khambhat head
+  "C 95,496 82,482 72,465 " +    // Somnath & Porbandar coast
+  "C 62,448 60,432 64,424 " +    // Dwarka / Okha northwestern cape of Saurashtra
+  "C 75,422 92,428 102,424 " +   // Gulf of Kutch inner waters
+  // 16. KUTCH PENINSULA & GREAT RANN OF KUTCH
+  "C 82,416 64,412 55,408 " +    // Kori Creek & Sir Creek westernmost frontier
+  "C 62,392 78,384 95,382 " +    // Great Rann of Kutch northern salt border
+  "C 114,382 128,380 140,380 " + // Connecting to Thar desert
+  // 17. WESTERN THAR DESERT FRONTIER (Rajasthan)
+  "C 125,340 115,315 105,300 " + // Barmer & Jaisalmer
+  "C 115,275 122,254 130,240 " + // Bikaner & Sri Ganganagar
+  // 18. PUNJAB PLAINS FRONTIER
+  "C 148,236 162,232 172,228 " + // Fazilka & Ferozepur
+  "C 170,212 168,202 168,194 " + // Wagah & Amritsar
+  // 19. JAMMU & KASHMIR SOUTHWESTERN CREST
+  "C 174,168 176,152 178,144 " + // Pathankot / Jammu
+  "C 176,132 174,120 174,112 " + // Pir Panjal foothills
+  "C 184,102 190,96 198,92 Z";   // Closing back to J&K western crown
+
+/**
+ * Geographically calibrated outer boundaries for Island archipelagos:
+ * 1. Andaman & Nicobar Islands (North Andaman, Middle Andaman, South Andaman, Little Andaman, Car Nicobar, Great Nicobar)
+ * 2. Lakshadweep Islands (Chetlat, Kiltan, Kadmat, Amini, Agatti, Bangaram, Kavaratti, Kalpeni, Minicoy)
+ */
+export const INDIA_ISLANDS_OUTLINE_PATH =
+  // Andaman & Nicobar Archipelago (Southeast Bay of Bengal)
+  "M 690,686 C 696,682 706,682 706,690 L 704,736 C 702,742 692,742 690,736 Z " + // North & Middle Andaman
+  "M 694,756 C 698,752 708,752 708,760 L 706,804 C 704,810 694,810 692,804 Z " + // South Andaman & Havelock
+  "M 695,816 C 698,814 705,814 705,820 L 704,834 C 703,838 696,838 695,834 Z " + // Little Andaman
+  "M 698,844 C 702,842 709,842 709,848 L 707,870 C 705,874 698,874 697,870 Z " + // Nicobar Group (Great Nicobar)
+  // Lakshadweep Archipelago (Southwest Arabian Sea)
+  "M 138,776 C 142,772 152,772 152,780 L 151,794 C 149,798 139,798 138,793 Z " + // Amindivi & Kadmat
+  "M 142,806 C 146,802 156,802 156,810 L 155,824 C 153,828 144,828 143,822 Z " + // Agatti, Bangaram & Kavaratti
+  "M 140,836 C 144,832 153,832 153,838 L 152,852 C 150,856 142,856 141,850 Z";   // Kalpeni & Minicoy
+

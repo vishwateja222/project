@@ -24,10 +24,12 @@ import { CinematicGallery, CinematicPhotoItem } from './CinematicGallery';
 import { getPlaceMultiGallery } from '../data/placeGalleries';
 import { getStateCategoryGallery } from '../data/categoryGalleries';
 import { getStateFourCategories, getStateImageProfile } from '../data/stateImageDatabase';
+import { getStateClimateProfile, StateClimateProfile } from '../data/stateClimateData';
 import { 
   X, Bookmark, Share2, Sparkles, Utensils, Shirt, Music, 
   Landmark, Palette, Calendar, Info, ArrowRight, Camera, 
-  ZoomIn, ChevronLeft, ChevronRight, Layers, Play, Pause, Film, CheckCircle2, ShieldCheck
+  ZoomIn, ChevronLeft, ChevronRight, Layers, Play, Pause, Film, CheckCircle2, ShieldCheck,
+  CloudSun, Thermometer, CloudRain, Snowflake, Sun, Luggage, Wind, Compass, MapPin, Check
 } from 'lucide-react';
 
 interface StateModalProps {
@@ -37,10 +39,10 @@ interface StateModalProps {
   isBookmarked: boolean;
   onToggleBookmark: (stateId: string) => void;
   onCompareState: (state: StateData) => void;
-  initialTab?: 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art';
+  initialTab?: 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art' | 'climate';
 }
 
-type TabType = 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art';
+type TabType = 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art' | 'climate';
 
 export const StateModal: React.FC<StateModalProps> = ({
   state,
@@ -179,6 +181,7 @@ export const StateModal: React.FC<StateModalProps> = ({
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
     { id: 'about', label: 'About', icon: <Info className="w-4 h-4" /> },
+    { id: 'climate', label: 'Seasonal Climate Guide', icon: <CloudSun className="w-4 h-4 text-amber-600" /> },
     { id: 'culture', label: 'Culture & Customs', icon: <Sparkles className="w-4 h-4" /> },
     { id: 'food', label: 'Famous Food', icon: <Utensils className="w-4 h-4" /> },
     { id: 'dressing', label: 'Traditional Dressing', icon: <Shirt className="w-4 h-4" /> },
@@ -191,6 +194,7 @@ export const StateModal: React.FC<StateModalProps> = ({
   const getTabHumanLabel = (tab: TabType) => {
     switch (tab) {
       case 'about': return 'Heritage Landscapes & Overview';
+      case 'climate': return 'Seasonal Climate & Travel Guide';
       case 'culture': return 'Customs & Lifestyle Traditions';
       case 'food': return 'Regional Cuisines & Delicacies';
       case 'dressing': return 'Textiles, Sarees & Attire';
@@ -553,6 +557,317 @@ export const StateModal: React.FC<StateModalProps> = ({
               </div>
             </div>
           )}
+
+          {/* TAB: SEASONAL CLIMATE & TRAVEL GUIDE */}
+          {activeTab === 'climate' && (() => {
+            const climateProfile = getStateClimateProfile(state.id);
+
+            return (
+              <div className="space-y-8 animate-in fade-in-50 duration-150">
+                {/* 1. Master Seasonal Climate Banner */}
+                <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-stone-900 via-stone-800 to-amber-950 text-white p-6 sm:p-8 shadow-lg border border-amber-500/30">
+                  <div className="absolute top-0 right-0 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+                  <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="space-y-3 max-w-2xl">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-400/30">
+                          <CloudSun className="w-3.5 h-3.5 text-amber-400" />
+                          <span>{climateProfile.climateType}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 text-stone-200 text-xs font-mono">
+                          <MapPin className="w-3 h-3 text-amber-400" />
+                          <span>{state.name} Travel Weather</span>
+                        </span>
+                      </div>
+
+                      <h3 className="font-cinzel text-2xl sm:text-3xl font-bold text-amber-100 tracking-wide">
+                        Seasonal Climate & Travel Planning Guide
+                      </h3>
+
+                      <p className="text-sm sm:text-base text-stone-300 leading-relaxed font-sans">
+                        {climateProfile.overview}
+                      </p>
+                    </div>
+
+                    {/* Best Time to Visit Feature Badge */}
+                    <div className="shrink-0 bg-black/40 border border-amber-400/40 rounded-xl p-5 backdrop-blur-md text-center sm:text-left space-y-1.5 shadow-md">
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400 block">
+                        Recommended Visit Window
+                      </span>
+                      <div className="font-serif font-bold text-xl sm:text-2xl text-white">
+                        {climateProfile.idealSeason}
+                      </div>
+                      <p className="text-xs text-stone-300 flex items-center justify-center sm:justify-start gap-1 pt-1">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Peak weather & living cultural festivities</span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Three Distinct Seasonal Travel Breakdown Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  {/* Peak Season */}
+                  <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-3">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
+                          <Sun className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Peak Season</span>
+                        </span>
+                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          Ideal Travel
+                        </span>
+                      </div>
+                      <h4 className="font-serif font-bold text-base text-stone-900">
+                        {climateProfile.peakSeason.months}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        {climateProfile.peakSeason.description}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-stone-100 text-[11px] text-stone-500 font-medium">
+                      ✓ Best for temple tours, outdoor monument visits, and cultural festivals
+                    </div>
+                  </div>
+
+                  {/* Shoulder Season */}
+                  <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-3">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+                          <Wind className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Shoulder Season</span>
+                        </span>
+                        <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                          Lush & Serene
+                        </span>
+                      </div>
+                      <h4 className="font-serif font-bold text-base text-stone-900">
+                        {climateProfile.shoulderSeason.months}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        {climateProfile.shoulderSeason.description}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-stone-100 text-[11px] text-stone-500 font-medium">
+                      ✓ Moderate crowds, blooming landscapes, and scenic photography
+                    </div>
+                  </div>
+
+                  {/* Monsoon Season */}
+                  <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-3">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-50 text-sky-800 text-xs font-bold border border-sky-200">
+                          <CloudRain className="w-3.5 h-3.5 text-sky-600" />
+                          <span>Monsoon / Low Season</span>
+                        </span>
+                        <span className="text-xs font-bold text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                          Surging Waters
+                        </span>
+                      </div>
+                      <h4 className="font-serif font-bold text-base text-stone-900">
+                        {climateProfile.monsoonSeason.months}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        {climateProfile.monsoonSeason.description}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-stone-100 text-[11px] text-stone-500 font-medium">
+                      ✓ Best for waterfalls, backwaters, and Ayurvedic rejuvenation therapies
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. 12-Month Average Monthly Temperature Ranges & Rainfall Matrix */}
+                <div className="bg-white p-6 sm:p-7 rounded-2xl border border-stone-200 shadow-xs space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h4 className="font-serif font-bold text-lg text-stone-900 flex items-center gap-2">
+                        <Thermometer className="w-5 h-5 text-amber-700" />
+                        <span>12-Month Average Temperature Ranges & Rainfall Pattern</span>
+                      </h4>
+                      <p className="text-xs text-stone-500 mt-0.5">
+                        Historical climatological averages: Daily maximum (High) and minimum (Low) temperatures in °C
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3 text-xs text-stone-600">
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" />
+                        <span>Ideal / Best</span>
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-full bg-amber-500 inline-block" />
+                        <span>Great / Good</span>
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-full bg-rose-500 inline-block" />
+                        <span>Hot / Peak Rain</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Monthly Visual Bar & Metric Grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    {climateProfile.monthlyTemps.map((m, idx) => {
+                      const isIdeal = m.travelRating === 'Best';
+                      const isGood = m.travelRating === 'Great' || m.travelRating === 'Good';
+                      const ratingColor = isIdeal
+                        ? 'bg-emerald-600 text-white'
+                        : isGood
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-stone-700 text-white';
+
+                      return (
+                        <div
+                          key={idx}
+                          className={`p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 transition-all ${
+                            isIdeal
+                              ? 'bg-emerald-50/50 border-emerald-300 ring-1 ring-emerald-400/20 shadow-xs'
+                              : 'bg-stone-50/70 border-stone-200 hover:border-amber-300'
+                          }`}
+                        >
+                          {/* Month and Season Label */}
+                          <div className="flex items-center justify-between">
+                            <span className="font-serif font-bold text-sm text-stone-900">
+                              {m.month}
+                            </span>
+                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${ratingColor}`}>
+                              {m.travelRating}
+                            </span>
+                          </div>
+
+                          {/* Temperature Display */}
+                          <div className="space-y-1">
+                            <div className="flex items-baseline justify-between text-xs font-mono font-semibold">
+                              <span className="text-rose-600">{m.avgHigh}°C</span>
+                              <span className="text-stone-400 text-[10px]">to</span>
+                              <span className="text-sky-700">{m.avgLow}°C</span>
+                            </div>
+
+                            {/* Dual-Color Temperature Bar */}
+                            <div className="w-full bg-stone-200 h-2 rounded-full overflow-hidden flex">
+                              <div
+                                style={{ width: `${Math.min(Math.max((m.avgLow / 45) * 100, 10), 50)}%` }}
+                                className="bg-sky-400 h-full"
+                                title={`Average Low: ${m.avgLow}°C`}
+                              />
+                              <div
+                                style={{ width: `${Math.min(Math.max(((m.avgHigh - m.avgLow) / 45) * 100, 20), 80)}%` }}
+                                className="bg-gradient-to-r from-amber-400 to-rose-500 h-full"
+                                title={`Average High: ${m.avgHigh}°C`}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Rainfall & Season Tags */}
+                          <div className="pt-2 border-t border-stone-200/70 flex items-center justify-between text-[10px]">
+                            <span className="text-stone-500 truncate" title={m.season}>
+                              {m.season}
+                            </span>
+                            <span className={`font-semibold ${
+                              m.rainfall === 'Heavy' || m.rainfall === 'Very Heavy'
+                                ? 'text-sky-700'
+                                : m.rainfall === 'Moderate'
+                                ? 'text-amber-700'
+                                : 'text-stone-500'
+                            }`}>
+                              {m.rainfall}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 4. Packing Recommendations & Seasonal Highlights */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Packing Essentials */}
+                  <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+                    <h4 className="font-serif font-bold text-base text-stone-900 flex items-center gap-2">
+                      <Luggage className="w-4 h-4 text-amber-700" />
+                      <span>Recommended Packing Advice for {state.name}</span>
+                    </h4>
+
+                    <div className="space-y-3 text-xs sm:text-sm">
+                      <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200/60 space-y-1">
+                        <div className="font-semibold text-amber-950 flex items-center gap-1.5">
+                          <Sun className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Summer Essentials (Mar–Jun)</span>
+                        </div>
+                        <p className="text-stone-600 leading-relaxed">
+                          {climateProfile.packingAdvice.summer}
+                        </p>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-sky-50/60 border border-sky-200/60 space-y-1">
+                        <div className="font-semibold text-sky-950 flex items-center gap-1.5">
+                          <CloudRain className="w-3.5 h-3.5 text-sky-600" />
+                          <span>Monsoon Essentials (Jun–Sep)</span>
+                        </div>
+                        <p className="text-stone-600 leading-relaxed">
+                          {climateProfile.packingAdvice.monsoon}
+                        </p>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/60 space-y-1">
+                        <div className="font-semibold text-indigo-950 flex items-center gap-1.5">
+                          <Snowflake className="w-3.5 h-3.5 text-indigo-600" />
+                          <span>Winter Essentials (Oct–Feb)</span>
+                        </div>
+                        <p className="text-stone-600 leading-relaxed">
+                          {climateProfile.packingAdvice.winter}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Seasonal Highlights & Experiences */}
+                  <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+                    <h4 className="font-serif font-bold text-base text-stone-900 flex items-center gap-2">
+                      <Compass className="w-4 h-4 text-amber-700" />
+                      <span>What to Experience Across Seasons</span>
+                    </h4>
+
+                    <div className="space-y-3 text-xs sm:text-sm">
+                      <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+                        <div className="font-semibold text-stone-900 flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-amber-500" />
+                          <span>Winter Season Highlights</span>
+                        </div>
+                        <p className="text-stone-600 leading-relaxed">
+                          {climateProfile.seasonalHighlights.winter}
+                        </p>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+                        <div className="font-semibold text-stone-900 flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                          <span>Monsoon Season Highlights</span>
+                        </div>
+                        <p className="text-stone-600 leading-relaxed">
+                          {climateProfile.seasonalHighlights.monsoon}
+                        </p>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+                        <div className="font-semibold text-stone-900 flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-rose-500" />
+                          <span>Summer Season Highlights</span>
+                        </div>
+                        <p className="text-stone-600 leading-relaxed">
+                          {climateProfile.seasonalHighlights.summer}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* TAB 2: TRADITIONAL CULTURE */}
           {activeTab === 'culture' && (

@@ -21,7 +21,7 @@ export default function App() {
   const [selectedState, setSelectedState] = useState<StateData | null>(null);
   const [selectedDestination, setSelectedDestination] = useState<DestinationItem | null>(null);
   const [highlightedDestinationId, setHighlightedDestinationId] = useState<string | null>(null);
-  const [initialModalTab, setInitialModalTab] = useState<'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art'>('about');
+  const [initialModalTab, setInitialModalTab] = useState<'about' | 'climate' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art'>('about');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [isComparisonOpen, setIsComparisonOpen] = useState(false);
@@ -62,7 +62,7 @@ export default function App() {
 
   const handleOpenStateModal = (
     state: StateData,
-    tab: 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art' = 'about'
+    tab: 'about' | 'climate' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art' = 'about'
   ) => {
     setSelectedState(state);
     setInitialModalTab(tab);

@@ -35,7 +35,7 @@ import {
 import { getStateCategoryGallery } from '../data/categoryGalleries';
 
 interface IndiaMapProps {
-  onSelectState: (state: StateData, tab?: 'about' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places') => void;
+  onSelectState: (state: StateData, tab?: 'about' | 'climate' | 'culture' | 'food' | 'dressing' | 'festivals' | 'dance' | 'places' | 'art') => void;
   selectedStateId?: string;
   onSelectDestination?: (dest: DestinationItem) => void;
   highlightedDestinationId?: string | null;
@@ -69,7 +69,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
 
   // 4 Colour-Coded Markers Visibility State: All 4 active by default!
   const [visibleMarkerCategories, setVisibleMarkerCategories] = useState<Set<MarkerCategoryType>>(
-    new Set<MarkerCategoryType>(['temple', 'food', 'festival', 'tourist'])
+    new Set<MarkerCategoryType>(['historical', 'food', 'festival', 'temple'])
   );
 
   // Active Marker Popup on click
@@ -162,7 +162,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
           next.delete(category);
         } else {
           // If only 1 remains, re-enable all 4 to prevent empty map
-          return new Set<MarkerCategoryType>(['temple', 'food', 'festival', 'tourist']);
+          return new Set<MarkerCategoryType>(['historical', 'food', 'festival', 'temple']);
         }
       } else {
         next.add(category);
@@ -172,7 +172,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
   };
 
   const enableAllMarkerCategories = () => {
-    setVisibleMarkerCategories(new Set<MarkerCategoryType>(['temple', 'food', 'festival', 'tourist']));
+    setVisibleMarkerCategories(new Set<MarkerCategoryType>(['historical', 'food', 'festival', 'temple']));
   };
 
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 2.2));
@@ -434,7 +434,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
 
                 // Color-specific filter
                 const filterGlow =
-                  marker.category === 'temple'
+                  marker.category === 'historical'
                     ? 'url(#marker-glow-red)'
                     : marker.category === 'food'
                     ? 'url(#marker-glow-yellow)'
@@ -678,20 +678,20 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
 
             {/* 4 Interactive Buttons with Color Dots */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              {/* 1. 🔴 Famous Temples */}
+              {/* 1. 🔴 Famous Historical Places */}
               <button
-                onClick={() => toggleMarkerCategory('temple')}
+                onClick={() => toggleMarkerCategory('historical')}
                 className={`p-2.5 rounded-lg border transition-all flex items-center justify-between gap-2 cursor-pointer ${
-                  visibleMarkerCategories.has('temple')
+                  visibleMarkerCategories.has('historical')
                     ? 'bg-stone-800/90 border-red-500/60 text-white shadow-xs'
                     : 'bg-stone-950/50 border-stone-800 text-stone-500 hover:text-stone-300'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-3.5 h-3.5 rounded-full bg-red-500 ring-2 ring-red-400/40 shrink-0" />
-                  <span className="font-semibold truncate">Famous Temples</span>
+                  <span className="font-semibold truncate">Historical Places</span>
                 </div>
-                {visibleMarkerCategories.has('temple') && (
+                {visibleMarkerCategories.has('historical') && (
                   <Check className="w-3.5 h-3.5 text-red-400 shrink-0" />
                 )}
               </button>
@@ -714,7 +714,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
                 )}
               </button>
 
-              {/* 3. 🟢 Famous Festivals */}
+              {/* 3. 🟢 Festivals and Culture */}
               <button
                 onClick={() => toggleMarkerCategory('festival')}
                 className={`p-2.5 rounded-lg border transition-all flex items-center justify-between gap-2 cursor-pointer ${
@@ -725,28 +725,28 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-emerald-400/40 shrink-0" />
-                  <span className="font-semibold truncate">Famous Festivals</span>
+                  <span className="font-semibold truncate">Festivals & Culture</span>
                 </div>
                 {visibleMarkerCategories.has('festival') && (
                   <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 )}
               </button>
 
-              {/* 4. ⚪ Famous Tourist Places */}
+              {/* 4. ⚪ Famous Temples */}
               <button
-                onClick={() => toggleMarkerCategory('tourist')}
+                onClick={() => toggleMarkerCategory('temple')}
                 className={`p-2.5 rounded-lg border transition-all flex items-center justify-between gap-2 cursor-pointer ${
-                  visibleMarkerCategories.has('tourist')
-                    ? 'bg-stone-800/90 border-stone-400 text-white shadow-xs'
+                  visibleMarkerCategories.has('temple')
+                    ? 'bg-stone-800/90 border-stone-300 text-white shadow-xs'
                     : 'bg-stone-950/50 border-stone-800 text-stone-500 hover:text-stone-300'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-3.5 h-3.5 rounded-full bg-white ring-2 ring-stone-400 shrink-0" />
-                  <span className="font-semibold truncate">Tourist Places</span>
+                  <span className="w-3.5 h-3.5 rounded-full bg-white ring-2 ring-stone-300 shrink-0" />
+                  <span className="font-semibold truncate">Famous Temples</span>
                 </div>
-                {visibleMarkerCategories.has('tourist') && (
-                  <Check className="w-3.5 h-3.5 text-stone-300 shrink-0" />
+                {visibleMarkerCategories.has('temple') && (
+                  <Check className="w-3.5 h-3.5 text-stone-200 shrink-0" />
                 )}
               </button>
             </div>
